@@ -1,7 +1,7 @@
 # Plan
 
 ## Now: drawing proof of concept (2026-12-28)
-The main page is only the canvas, the cursor and one drone. Moods, regions, sliders and terminal are set aside, still working, in `full/`.
+The main page is only the canvas, the cursor and one drone. Regions and the four sound sliders are set aside, still working, in `full/`.
 - [x] Draw smooth lines on an empty canvas
 - [x] First drone: right = brighter, higher = more upper voices and less sub (tune with the user)
 - [x] Reset button: stops the sound, removes all lines, returns the cursor to its start
@@ -20,7 +20,9 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] Climb with impact: the sound swells towards the top and keeps some bass; the output limiter no longer flattens it
 - [x] Deeper, rumblier bottom: two D1 voices that throb against each other and a slow roll of dark noise, only in the lower part
 - [x] Dark area stays dark: high voices silent in the lower quarter; Ominous gets low A flat and E flat that creep in and out
-- [ ] Under consideration by the user (2026-12-28), not decided: drop the house part for now and keep only a pulse to hold on to; chords that evolve during a piece
+- [x] Terminal beside the canvas: three graphs (frequency, oscilloscope, stereo figure), sections that fold, live readings and a running log, real values only. A sound trail (notes over time) was tried and removed
+- [x] Low resolution: slimmer terminal and tighter controls in small windows, checked at 1024x600 and 800x600
+- [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass. Also open: drop the house part and keep only a pulse
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones
@@ -40,6 +42,6 @@ MVP
 - [ ] Save a sound, record to WAV
 
 MMP
-- [ ] Terminal shows real engine values
+- [x] Terminal shows real engine values
 - [ ] Touch, performance, other browsers
 - [ ] First-time experience

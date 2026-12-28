@@ -1,5 +1,5 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
-#pad{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+#pad{position:fixed;inset:0 var(--side) var(--foot) 0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
 #pad>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #line path{fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 #rings circle{fill:none;stroke:#d8dde0;stroke-width:.75}
@@ -13,7 +13,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 .sounding #rings{opacity:1;animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.sounding #rings{animation:none}}
-#reset{position:fixed;top:20px;right:20px;min-height:44px;padding:0 20px;border:1px solid #33373c;border-radius:22px;background:#0b0c0e;color:#d8dde0;font:14px system-ui,sans-serif;cursor:pointer}
+#reset{position:fixed;top:20px;right:calc(var(--side) + 20px);min-height:44px;padding:0 20px;border:1px solid #33373c;border-radius:22px;background:#0b0c0e;color:#d8dde0;font:14px system-ui,sans-serif;cursor:pointer}
 #reset:hover{border-color:#8d949a}
 /* What the two directions do to the sound. */
 .axis{position:absolute;display:flex;align-items:center;gap:12px;pointer-events:none;color:#8d949a;font:12px system-ui,sans-serif;letter-spacing:1px;white-space:nowrap}
@@ -23,7 +23,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 .up{left:20px;top:20px;bottom:48px;flex-direction:column}
 .up span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .up i{width:1px}
-#sliders{position:fixed;top:20px;left:64px;right:130px;display:flex;gap:28px;pointer-events:none}
+#sliders{position:fixed;top:20px;left:64px;right:calc(var(--side) + 130px);display:flex;gap:28px;pointer-events:none}
 #sliders label{white-space:nowrap;flex:0 1 150px;min-width:0;pointer-events:auto;color:#b9bfc4;font:12px system-ui,sans-serif;letter-spacing:1px}
 #sliders input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
 #sliders input::-webkit-slider-runnable-track{height:1px;background:#4a5057}
@@ -32,3 +32,42 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 #sliders input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#f2f4f5}
 #sliders .wide{flex-basis:300px;margin-right:28px}
 #sliders label div{display:flex;justify-content:space-between}
+/* The terminal: beside the canvas, or below it in a narrow window. */
+:root{--side:350px;--foot:0px}
+#terminal{position:fixed;top:0;right:0;bottom:0;width:var(--side);box-sizing:border-box;padding:12px 20px;display:flex;flex-direction:column;overflow:hidden auto;border-left:1px solid #33373c;background:#08090a;color:#d8dde0;font:12px/1.65 'Cascadia Mono',Consolas,'DejaVu Sans Mono',monospace;scrollbar-width:thin;scrollbar-color:#33373c transparent}
+#terminal section{flex:none}
+#terminal section>button{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0;border:0;border-bottom:1px solid #202327;background:none;color:#8d949a;font:inherit;text-align:left;cursor:pointer}
+#terminal section>button:hover{color:#f2f4f5}
+#terminal section>button:focus-visible{outline:1px solid #8d949a}
+#terminal svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+#terminal [aria-expanded=false] svg{transform:rotate(-90deg)}
+#terminal .body{padding:8px 0 10px}
+#terminal .body[hidden]{display:none}
+/* Only the log gives way when height is short. At four lines it stops, and the terminal scrolls. */
+#terminal .grows:has([aria-expanded=true]){flex:1 0 100px;display:flex;flex-direction:column;min-height:0}
+#terminal .grows .body{flex:1 1 0;min-height:0;box-sizing:border-box;padding-bottom:0;overflow:hidden auto;white-space:pre-wrap;color:#b9bfc4;scrollbar-width:thin;scrollbar-color:#33373c transparent}
+#terminal canvas{display:block;width:100%}
+#terminal .readings>div{display:flex;white-space:pre}
+#terminal .readings span{flex:0 0 80px;color:#8d949a}
+#terminal b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#terminal pre{margin:0;font:inherit;min-height:calc(8 * 1.65em)}
+@media (max-width:900px){
+  :root{--side:0px;--foot:min(260px,38vh)}
+  #terminal{top:auto;left:0;width:auto;height:var(--foot);border-left:0;border-top:1px solid #33373c;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px;align-content:start}
+  #terminal .grows:has([aria-expanded=true]){height:180px}
+}
+/* Low resolution: a slimmer terminal and tighter controls leave the canvas its room. */
+@media (min-width:901px) and (max-width:1200px){
+  :root{--side:290px}
+  #terminal{padding:8px 14px;font-size:11px}
+  #terminal .readings span{flex-basis:66px}
+}
+@media (max-width:1200px){
+  #sliders{gap:18px;letter-spacing:0}
+  #sliders label{letter-spacing:0;flex-shrink:1}
+  #sliders .wide{margin-right:0;flex-basis:220px}
+}
+@media (max-height:640px){
+  #terminal .body{padding:5px 0 6px}
+  #terminal section>button{height:24px}
+}

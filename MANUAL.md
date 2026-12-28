@@ -22,6 +22,8 @@ Open `index.html` in a browser. Press anywhere and draw. The sound follows your 
 | Reset | | Stops the sound and removes the line |
 | Space / Escape | | Sound on or off / remove the line |
 
+The terminal at the side shows what is really happening: mood, chord, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it. When height is short, the log shrinks first, then the terminal scrolls.
+
 With Pulse on, the line's speed is nudged by a few percent so that it fits a whole number of beats. The tempo stays exact.
 
 ## What it cannot do yet

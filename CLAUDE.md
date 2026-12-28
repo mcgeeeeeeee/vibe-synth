@@ -17,7 +17,7 @@ A simple drone synthesizer for people with little music or synth knowledge: beau
 
 ## Code
 - Plain HTML, CSS and JavaScript. No framework, no build step.
-- Main page = drawing proof of concept (see PLAN.md). `synth.js`: state, line geometry. `audio.js`: the drone. `app.js`: page updates and input. `style.css`: look.
+- Main page = drawing proof of concept (see PLAN.md). `synth.js`: state, line geometry. `audio.js`: the drone. `app.js`: page updates and input. `terminal.js`: live readings and log at the side, `graphs.js`: the three graphs above them; real values only. `style.css`: look.
 - `MANUAL.md`: how to play the synth, for people and for the musician. Update it with every change to the app.
 - `listen/`: plays written performances through the real synth and describes the sound. `listen/ears.md`: record what the user says about a sound.
 - `.claude/agents/`: two critics who play the synth. `musician`: a working producer. `consumer`: plays at home for fun. Pass on their verdicts undiluted, including what is unwelcome. To compare them, ask both the same question and do not tell either what the other or the user thinks.

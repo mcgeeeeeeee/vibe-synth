@@ -104,10 +104,14 @@ addSlider('Line speed', 0, v => synth.setSpeed(times(v)), { min: -20, max: 20, s
 // Drop focus afterwards, so Space keeps controlling the sound and not the button.
 $('reset').addEventListener('click', () => { synth.reset(); $('reset').blur(); });
 addEventListener('keydown', e => {
-  if (e.repeat || e.target === $('reset')) return;
+  if (e.repeat || e.target.closest?.('button')) return;
   if (e.code === 'Space') { e.preventDefault(); wakeAudio(); synth.toggleSound(); }
   if (e.code === 'Escape') synth.clear();
 });
+const terminal = new Terminal($('terminal'), synth);
+setInterval(() => terminal.update(drone), 100);
+terminal.update(drone);
+requestAnimationFrame(function frame() { terminal.draw(drone); requestAnimationFrame(frame); });
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Keep the sound travelling and the beat going. A timer, not animation frames, so it also works in a background tab.
 let before = performance.now();

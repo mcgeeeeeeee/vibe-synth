@@ -6,7 +6,7 @@ class Drone {
   // Notes in the dark layer live only in the lower part and creep in and out.
   static MOODS = {
     // Root and fifth, with a clash a half step above.
-    Ominous: { detune: 5, drift: 4, voices: [
+    Ominous: { chord: 'D A + Eb Ab', detune: 5, drift: 4, voices: [
       [51.91, 'triangle', 0.20, 'dark'],     // Ab1, the menacing interval above the lowest D
       [77.78, 'sawtooth', 0.13, 'dark'],     // Eb2, grinds against D2
       [73.42, 'sawtooth', 0.19, 'low'],      // D2, a pair that beats slowly
@@ -21,7 +21,7 @@ class Drone {
       [622.25, 'sine', 0.018, 'high']        // Eb5, the clash far above
     ] },
     // A soft minor chord that never settles, with more waver.
-    Longing: { detune: 7, drift: 8, voices: [
+    Longing: { chord: 'D F A C E', detune: 7, drift: 8, voices: [
       [73.42, 'triangle', 0.32, 'low'],      // D2
       [110.00, 'triangle', 0.15, 'low'],     // A2
       [130.81, 'triangle', 0.13, 'low'],     // C3
@@ -35,8 +35,11 @@ class Drone {
   };
   next = null; // time of the next beat
   kicks = []; // recent and coming kicks, for the picture
+  beats = 0; // how many beats have been planned since the sound began
+  voices = []; // every note, with all that decides how loud it is
   constructor(ctx) {
     this.ctx = ctx;
+    this.born = ctx.currentTime;
     const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
     const lfo = (hz, depth, param) => {
       const o = ctx.createOscillator();
@@ -52,6 +55,21 @@ class Drone {
     limiter.attack.value = 0.003;
     limiter.release.value = 0.2;
     limiter.connect(ctx.destination);
+    this.meter = ctx.createAnalyser(); // these only listen, for the terminal
+    this.meter.fftSize = 8192;
+    this.spectrum = ctx.createAnalyser(); // slower but sharper, to tell deep notes apart
+    this.spectrum.fftSize = 16384;
+    this.spectrum.smoothingTimeConstant = 0.6;
+    limiter.connect(this.meter);
+    limiter.connect(this.spectrum);
+    const split = ctx.createChannelSplitter(2);
+    limiter.connect(split);
+    this.sides = [0, 1].map(i => {
+      const a = ctx.createAnalyser();
+      a.fftSize = 4096;
+      split.connect(a, i);
+      return a;
+    });
     this.master = gain(0, limiter);
     this.duck = gain(1, this.master); // dips on every kick, so the drone breathes with the beat
     this.body = gain(1, this.duck); // the whole drone; swells as the line climbs
@@ -96,6 +114,7 @@ class Drone {
       return o;
     };
     voice(36.71, 'sine', 0.30, this.layers.sub, 0); // D1, felt more than heard, in every mood
+    this.voices.push({ hz: 36.71, level: 0.30, gains: [this.layers.sub] });
     this.rumble(voice, lfo, gain);
     this.moods = Object.values(Drone.MOODS).map(({ detune, drift, voices }) => {
       const parts = {
@@ -105,12 +124,14 @@ class Drone {
         high: gain(0, this.layers.high)
       };
       voices.forEach(([hz, type, level, layer], i) => {
-        let to = parts[layer];
+        let to = parts[layer], creep = 0;
         if (layer === 'dark') {
           to = gain(0.6, to);
-          lfo(0.047 + i * 0.026, 0.55, to.gain); // each at its own pace, so the mix keeps changing
+          creep = 0.047 + i * 0.026;
+          lfo(creep, 0.55, to.gain); // each at its own pace, so the mix keeps changing
         }
         const o = voice(hz, type, level, to, i % 2 ? -detune : detune);
+        this.voices.push({ hz, level, creep, gains: [this.layers[layer], parts[layer]], filters: layer === 'high' ? this.highFilters : this.filters });
         lfo(0.043 + i * 0.013, drift, o.detune); // each voice drifts at its own speed
       });
       return Object.values(parts);
@@ -170,12 +191,13 @@ class Drone {
   }
   // Plan the beats of the next moment. Call often; the audio clock keeps them exactly even.
   schedule({ sounding, pulse, bpm }, until = this.ctx.currentTime + 0.15) {
-    const beat = 60 / bpm;
+    const beat = this.beat = 60 / bpm;
     const now = this.ctx.currentTime;
-    if (!sounding) { this.next = null; this.kicks = []; return; }
+    if (!sounding) { this.next = null; this.kicks = []; this.beats = 0; return; }
     if (this.next == null) this.next = now + 0.05;
     while (this.next < now) this.next += beat; // the page was asleep: skip what was missed
     for (; this.next < until; this.next += beat) {
+      this.beats++;
       if (!pulse) continue;
       const amount = pulse / 100;
       this.kick(this.next, amount);
@@ -184,6 +206,31 @@ class Drone {
       if (pulse > 35) this.hat(this.next + beat / 2, (pulse - 35) / 65);
       this.kicks.push(this.next);
     }
+  }
+  // What is really going on right now, for the terminal.
+  readings() {
+    const { ctx } = this, now = ctx.currentTime, db = v => 20 * Math.log10(v + 1e-9);
+    const wave = this.wave ??= new Float32Array(this.meter.fftSize);
+    this.meter.getFloatTimeDomainData(wave);
+    const level = db(Math.sqrt(wave.reduce((s, v) => s + v * v, 0) / wave.length));
+    // The strength of each note: its own level, through its layer, mood and filters.
+    const sum = {};
+    for (const { hz, level, creep, gains, filters = [] } of this.voices) {
+      let v = level * gains.reduce((p, g) => p * g.gain.value, 1);
+      if (creep) v *= 0.6 + 0.55 * Math.sin(2 * Math.PI * creep * (now - this.born));
+      const size = new Float32Array(1);
+      for (const f of filters) { f.getFrequencyResponse(new Float32Array([hz]), size, new Float32Array(1)); v *= size[0]; }
+      const name = Drone.noteName(hz);
+      (sum[name] ??= { name, hz, power: 0 }).power += v * v;
+    }
+    const notes = Object.values(sum).map(({ name, hz, power }) => ({ name, hz, level: db(Math.sqrt(power)) }));
+    const last = this.next == null ? 0 : this.beats - Math.ceil((this.next - now) / this.beat);
+    return { level, notes, cutoff: this.filters[0].frequency.value, rumble: this.layers.deep.gain.value / 0.55,
+      beat: last >= 0 && this.next != null ? last % 4 + 1 : 0, rate: ctx.sampleRate, delay: (ctx.baseLatency || 0) + (ctx.outputLatency || 0) };
+  }
+  static noteName(hz) {
+    const m = Math.round(69 + 12 * Math.log2(hz / 440));
+    return ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12] + (Math.floor(m / 12) - 1);
   }
   // How hard the beat is hitting right now, 0 to 1, for the picture.
   hit() {

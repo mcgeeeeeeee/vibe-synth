@@ -70,7 +70,8 @@ class Synth {
     if (!line || drag || !sounding || !line.duration) return;
     // Count an open line as a round trip, so no time is lost at the turns and it stays on the beat.
     const D = line.duration, round = line.closed ? D : 2 * D;
-    const pos = ((line.dir > 0 ? line.at : round - line.at) + seconds * this.rate(line)) % round;
+    const way = (line.dir > 0 ? line.at : round - line.at) + seconds * this.rate(line), pos = way % round;
+    if (way >= round) line.rounds = (line.rounds || 0) + 1;
     line.dir = line.closed || pos < D ? 1 : -1;
     const at = line.dir > 0 ? pos : round - pos;
     line.at = at;
