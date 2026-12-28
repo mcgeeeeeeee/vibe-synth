@@ -127,7 +127,8 @@ class Drone {
     return buffer;
   }
   // Plan the beats of the next moment. Call often; the audio clock keeps them exactly even.
-  schedule({ sounding, pulse, beat }, until = this.ctx.currentTime + 0.15) {
+  schedule({ sounding, pulse, bpm }, until = this.ctx.currentTime + 0.15) {
+    const beat = 60 / bpm;
     const now = this.ctx.currentTime;
     if (!sounding) { this.next = null; this.kicks = []; return; }
     if (this.next == null) this.next = now + 0.05;

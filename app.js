@@ -29,10 +29,10 @@ for (let i = 0; i < SHADES; i++) {
   $('line').appendChild(path);
 }
 // One path per shade, holding every piece of the line drawn at that speed.
-// Only redrawn when the line or the window changes.
+// Only redrawn when the line, the window or the speed slider changes.
 let drawnLine = null, drawnSize = '';
 function renderLine(line) {
-  const w = pad.clientWidth, h = pad.clientHeight, size = w + 'x' + h;
+  const w = pad.clientWidth, h = pad.clientHeight, size = [w, h, synth.state.speed].join();
   if (line === drawnLine && size === drawnSize) return;
   drawnLine = line;
   drawnSize = size;
@@ -47,7 +47,7 @@ function renderLine(line) {
       // Average over a short moment, so mouse jitter does not make the colour flicker.
       while (p[i][2] - p[lo][2] > 0.08 && lo < i - 1) lo++;
       while (hi < p.length - 1 && (hi < i || p[hi][2] - p[i][2] < 0.08)) hi++;
-      const speed = (along[hi] - along[lo]) / Math.max(0.001, p[hi][2] - p[lo][2]) / Math.hypot(w, h);
+      const speed = synth.state.speed * (along[hi] - along[lo]) / Math.max(0.001, p[hi][2] - p[lo][2]) / Math.hypot(w, h);
       const amount = Math.log(Math.max(speed, SLOW) / SLOW) / Math.log(FAST / SLOW);
       const shade = Math.round(Math.min(1, amount) * (SHADES - 1));
       d[shade] += (shade === previous ? '' : 'M' + f(p[i - 1])) + 'L' + f(p[i]);
@@ -83,17 +83,22 @@ pad.addEventListener('pointermove', e => {
 });
 pad.addEventListener('pointerup', e => { if (e.isPrimary) { wakeAudio(); synth.up(); } }); // touch unlocks sound here
 pad.addEventListener('pointercancel', e => { if (e.isPrimary) synth.up(); });
-function addSlider(name, value, change) {
+function addSlider(name, value, change, { min = 0, max = 100, show = () => '' } = {}) {
   const label = document.createElement('label');
-  label.innerHTML = '<span></span><input type="range" min="0" max="100">';
-  label.querySelector('span').textContent = name;
-  const input = label.querySelector('input');
+  label.innerHTML = `<span></span><input type="range" min="${min}" max="${max}">`;
+  const text = label.querySelector('span'), input = label.querySelector('input');
+  const write = () => { text.textContent = name + ' ' + show(Number(input.value)); };
   input.value = value;
-  input.addEventListener('input', () => change(Number(input.value)));
+  input.addEventListener('input', () => { change(Number(input.value)); write(); });
+  write();
   $('sliders').appendChild(label);
 }
 Synth.MOODS.forEach((name, i) => addSlider(name, synth.state.moods[i], v => synth.setMood(i, v)));
 addSlider('Pulse', synth.state.pulse, v => synth.setPulse(v));
+addSlider('BPM', synth.state.bpm, v => synth.setBpm(v), { min: 60, max: 160, show: v => v });
+// The middle is the speed you drew; every 10 steps doubles or halves it.
+const times = v => 2 ** (v / 10);
+addSlider('Line speed', 0, v => synth.setSpeed(times(v)), { min: -20, max: 20, show: v => '×' + times(v).toFixed(2) });
 // Drop focus afterwards, so Space keeps controlling the sound and not the button.
 $('reset').addEventListener('click', () => { synth.reset(); $('reset').blur(); });
 addEventListener('keydown', e => {

@@ -12,7 +12,8 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] Clearer height: low notes fade out and high notes fade in, also on the dark side (user barely heard a difference before)
 - [x] Line colour shows speed: blue = slow, pale = medium, orange = fast (tick marks were tried and rejected: hard to see). The one use of strong colour in the near-monochrome look
 - [x] Mood sliders at the top blend Ominous, Sacred and Longing (note sets on the same root). Moods as map areas is a later option
-- [x] Pulse slider: kick, light hiss, and the drone dips with the beat; the circle beats too. Tempo near 116, fitted to the line. The user does not want the name "Night club"
+- [x] Pulse slider: kick, light hiss, and the drone dips with the beat; the circle beats too. The user does not want the name "Night club"
+- [x] BPM slider (60-160, exact) and Line speed slider (x0.25-x4). The line is nudged a few percent to stay on the beat, not the tempo
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

@@ -5,10 +5,9 @@
 class Synth {
   static LONGEST_REST = 1; // seconds; a longer stop of the hand is shortened to this
   static CLOSE = 4; // how near the start the hand must be for the line to join up
-  static BEAT = 60 / 116; // seconds per beat, before a line sets its own
   static MOODS = ['Ominous', 'Sacred', 'Longing']; // same order as Drone.MOODS
   state = { x: 50, y: 60, drag: false, sounding: false, line: null, moods: [100, 0, 0],
-    pulse: 0, beat: Synth.BEAT };
+    pulse: 0, bpm: 116, speed: 1 };
   onChange = () => {};
   setState(u) { Object.assign(this.state, u); this.onChange(); }
 
@@ -46,17 +45,21 @@ class Synth {
       line.at = line.duration; // the hand is at the end, so travel back from there
       line.dir = -1;
     }
-    this.setState({ drag: false, beat: this.fitBeat(line) });
+    this.setState({ drag: false });
   }
-  // The tempo nearest the usual one at which a whole number of beats fits the line's round
-  // (there and back on an open line), so beat and line always repeat together.
-  fitBeat({ duration, closed }) {
-    if (!duration) return Synth.BEAT;
-    let round = closed ? duration : duration * 2;
-    while (round < 2) round *= 2;
-    return round / Math.round(round / Synth.BEAT);
+  // How fast the line is replayed: 1 = as drawn. While there is a beat, this is nudged by a few
+  // percent so that a whole number of beats fits the line's round (there and back on an open line).
+  rate({ duration, closed }) {
+    const { speed, pulse, bpm } = this.state;
+    if (!pulse) return speed;
+    const beat = 60 / bpm, round = closed ? duration : duration * 2;
+    let rounds = 1; // short lines go round several times before they meet the beat again
+    while (rounds * round / speed < 8 * beat) rounds *= 2;
+    return rounds * round / (Math.round(rounds * round / speed / beat) * beat);
   }
   clear() { this.setState({ line: null, drag: false }); }
+  setBpm(bpm) { this.setState({ bpm }); }
+  setSpeed(speed) { this.setState({ speed }); }
   setPulse(pulse) { this.setState({ pulse }); }
   setMood(i, value) { this.setState({ moods: this.state.moods.map((m, k) => k === i ? value : m) }); }
   toggleSound() { this.setState({ sounding: !this.state.sounding }); }
@@ -66,10 +69,11 @@ class Synth {
   advance(seconds) {
     const { line, drag, sounding } = this.state;
     if (!line || drag || !sounding || !line.duration) return;
-    let at = line.at + line.dir * seconds;
-    if (line.closed) at %= line.duration;
-    else if (at <= 0) { at = 0; line.dir = 1; }
-    else if (at >= line.duration) { at = line.duration; line.dir = -1; }
+    // Count an open line as a round trip, so no time is lost at the turns and it stays on the beat.
+    const D = line.duration, round = line.closed ? D : 2 * D;
+    const pos = ((line.dir > 0 ? line.at : round - line.at) + seconds * this.rate(line)) % round;
+    line.dir = line.closed || pos < D ? 1 : -1;
+    const at = line.dir > 0 ? pos : round - pos;
     line.at = at;
     const t = line.trail;
     let i = 1;
