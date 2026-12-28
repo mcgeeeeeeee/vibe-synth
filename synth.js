@@ -5,8 +5,10 @@
 class Synth {
   static LONGEST_REST = 1; // seconds; a longer stop of the hand is shortened to this
   static CLOSE = 4; // how near the start the hand must be for the line to join up
+  static BEAT = 60 / 116; // seconds per beat, before a line sets its own
   static MOODS = ['Ominous', 'Sacred', 'Longing']; // same order as Drone.MOODS
-  state = { x: 50, y: 60, drag: false, sounding: false, line: null, moods: [100, 0, 0] };
+  state = { x: 50, y: 60, drag: false, sounding: false, line: null, moods: [100, 0, 0],
+    pulse: 0, beat: Synth.BEAT };
   onChange = () => {};
   setState(u) { Object.assign(this.state, u); this.onChange(); }
 
@@ -44,9 +46,18 @@ class Synth {
       line.at = line.duration; // the hand is at the end, so travel back from there
       line.dir = -1;
     }
-    this.setState({ drag: false });
+    this.setState({ drag: false, beat: this.fitBeat(line) });
+  }
+  // The tempo nearest the usual one at which a whole number of beats fits the line's round
+  // (there and back on an open line), so beat and line always repeat together.
+  fitBeat({ duration, closed }) {
+    if (!duration) return Synth.BEAT;
+    let round = closed ? duration : duration * 2;
+    while (round < 2) round *= 2;
+    return round / Math.round(round / Synth.BEAT);
   }
   clear() { this.setState({ line: null, drag: false }); }
+  setPulse(pulse) { this.setState({ pulse }); }
   setMood(i, value) { this.setState({ moods: this.state.moods.map((m, k) => k === i ? value : m) }); }
   toggleSound() { this.setState({ sounding: !this.state.sounding }); }
   reset() { this.setState({ x: 50, y: 60, drag: false, sounding: false, line: null }); }

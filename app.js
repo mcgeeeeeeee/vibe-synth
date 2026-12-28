@@ -83,15 +83,17 @@ pad.addEventListener('pointermove', e => {
 });
 pad.addEventListener('pointerup', e => { if (e.isPrimary) { wakeAudio(); synth.up(); } }); // touch unlocks sound here
 pad.addEventListener('pointercancel', e => { if (e.isPrimary) synth.up(); });
-Synth.MOODS.forEach((name, i) => {
+function addSlider(name, value, change) {
   const label = document.createElement('label');
   label.innerHTML = '<span></span><input type="range" min="0" max="100">';
   label.querySelector('span').textContent = name;
   const input = label.querySelector('input');
-  input.value = synth.state.moods[i];
-  input.addEventListener('input', () => synth.setMood(i, Number(input.value)));
-  $('moods').appendChild(label);
-});
+  input.value = value;
+  input.addEventListener('input', () => change(Number(input.value)));
+  $('sliders').appendChild(label);
+}
+Synth.MOODS.forEach((name, i) => addSlider(name, synth.state.moods[i], v => synth.setMood(i, v)));
+addSlider('Pulse', synth.state.pulse, v => synth.setPulse(v));
 // Drop focus afterwards, so Space keeps controlling the sound and not the button.
 $('reset').addEventListener('click', () => { synth.reset(); $('reset').blur(); });
 addEventListener('keydown', e => {
@@ -99,11 +101,16 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); wakeAudio(); synth.toggleSound(); }
   if (e.code === 'Escape') synth.clear();
 });
-// Keep the sound travelling. A timer, not animation frames, so it also moves in a background tab.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Keep the sound travelling and the beat going. A timer, not animation frames, so it also works in a background tab.
 let before = performance.now();
 setInterval(() => {
   const now = performance.now();
   synth.advance((now - before) / 1000);
   before = now;
+  if (!drone) return;
+  drone.schedule(synth.state);
+  const swell = calm.matches ? 0 : drone.hit() * synth.state.pulse / 100;
+  $('beat').setAttribute('transform', `scale(${(1 + 0.7 * swell).toFixed(3)})`);
 }, 25);
 render();

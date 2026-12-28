@@ -10,7 +10,7 @@ A simple drone synthesizer for people with little music or synth knowledge: beau
 
 ## Design rules
 - Minimal, near-monochrome, precise and sharp. No blur. Very thin lines, minimal sliders.
-- Four mood sliders (Ominous, Sacred, Longing, Night club) size four coastline-like regions.
+- Four mood sliders (Ominous, Sacred, Longing, and a fourth that is no longer called Night club) size four coastline-like regions.
 - The user draws on the map; drawn lines are smooth.
 - Every setting is visible: Fog = more echo rings, Unease = wobble, Weight = larger core, Pulse = stronger beat. Weight and Pulse show on the circle only.
 - A terminal at the side shows musical and technical output.

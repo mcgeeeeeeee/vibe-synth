@@ -43,6 +43,8 @@ class Drone {
       [659.26, 'sine', 0.07, 'high']         // E5
     ] }
   };
+  next = null; // time of the next beat
+  kicks = []; // recent and coming kicks, for the picture
   constructor(ctx) {
     this.ctx = ctx;
     const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -55,10 +57,11 @@ class Drone {
     const limiter = ctx.createDynamicsCompressor();
     limiter.connect(ctx.destination);
     this.master = gain(0, limiter);
+    this.duck = gain(1, this.master); // dips on every kick, so the drone breathes with the beat
 
     const echo = ctx.createConvolver();
     echo.buffer = this.room(7);
-    echo.connect(gain(0.7, this.master));
+    echo.connect(gain(0.7, this.duck));
 
     const lowpass = to => {
       const f = ctx.createBiquadFilter();
@@ -68,7 +71,7 @@ class Drone {
       return f;
     };
     // Two filters in a row, for a steeper cut.
-    const dry = gain(0.6, this.master);
+    const dry = gain(0.6, this.duck);
     const steep = () => {
       const second = lowpass(dry);
       second.connect(echo);
@@ -80,7 +83,7 @@ class Drone {
     this.highFilters = steep(); // opens further, so high notes are still heard on the dark side
 
     this.layers = {
-      sub: gain(1, this.master), // skips filter and echo so the bass stays clean
+      sub: gain(1, this.duck), // skips filter and echo so the bass stays clean
       low: gain(1, this.filters[0]),
       middle: gain(1, this.filters[0]),
       high: gain(0, this.highFilters[0])
@@ -122,6 +125,55 @@ class Drone {
       }
     }
     return buffer;
+  }
+  // Plan the beats of the next moment. Call often; the audio clock keeps them exactly even.
+  schedule({ sounding, pulse, beat }, until = this.ctx.currentTime + 0.15) {
+    const now = this.ctx.currentTime;
+    if (!sounding) { this.next = null; this.kicks = []; return; }
+    if (this.next == null) this.next = now + 0.05;
+    while (this.next < now) this.next += beat; // the page was asleep: skip what was missed
+    for (; this.next < until; this.next += beat) {
+      if (!pulse) continue;
+      const amount = pulse / 100;
+      this.kick(this.next, amount);
+      this.duck.gain.setTargetAtTime(1 - 0.65 * amount, this.next, 0.012);
+      this.duck.gain.setTargetAtTime(1, this.next + 0.07, beat * 0.25);
+      if (pulse > 35) this.hat(this.next + beat / 2, (pulse - 35) / 65);
+      this.kicks.push(this.next);
+    }
+  }
+  // How hard the beat is hitting right now, 0 to 1, for the picture.
+  hit() {
+    const now = this.ctx.currentTime - (this.ctx.outputLatency || 0);
+    while (this.kicks.length > 1 && this.kicks[1] <= now) this.kicks.shift();
+    return this.kicks.length && this.kicks[0] <= now ? Math.exp((this.kicks[0] - now) / 0.13) : 0;
+  }
+  kick(t, amount) {
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.95 * amount, t + 0.003);
+    g.gain.setTargetAtTime(0, t + 0.04, 0.09);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.7);
+  }
+  // A short, quiet hiss between the kicks.
+  hat(t, amount) {
+    if (!this.hiss) {
+      this.hiss = this.ctx.createBuffer(1, Math.round(this.ctx.sampleRate * 0.2), this.ctx.sampleRate);
+      const data = this.hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.hiss;
+    f.type = 'highpass';
+    f.frequency.value = 7000;
+    g.gain.setValueAtTime(0.12 * amount, t);
+    g.gain.setTargetAtTime(0, t, 0.03);
+    s.connect(f).connect(g).connect(this.master);
+    s.start(t);
   }
   update({ x, y, sounding, moods }) {
     const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);
