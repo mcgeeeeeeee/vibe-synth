@@ -17,5 +17,6 @@ A simple drone synthesizer for people with little music or synth knowledge: beau
 
 ## Code
 - Plain HTML, CSS and JavaScript. No framework, no build step.
-- `synth.js`: state, geometry, terminal text. `app.js`: page updates and input. `style.css`: look.
-- There is no sound yet. Put audio in a new `audio.js` using the Web Audio API, reading from `synth.state`. Start the AudioContext from a user gesture.
+- Main page = drawing proof of concept (see PLAN.md). `synth.js`: state, line geometry. `audio.js`: the drone. `app.js`: page updates and input. `style.css`: look.
+- `full/`: the earlier full design (moods, regions, sliders, terminal), set aside and without sound.
+- Audio uses the Web Audio API and reads from `synth.state`. Start the AudioContext from a user gesture.

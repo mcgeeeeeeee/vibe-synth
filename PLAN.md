@@ -1,5 +1,13 @@
 # Plan
 
+## Now: drawing proof of concept (2026-12-28)
+The main page is only the canvas, the cursor and one drone. Moods, regions, sliders and terminal are set aside, still working, in `full/`.
+- [x] Draw smooth lines on an empty canvas
+- [x] First drone: right = brighter, higher = more upper voices and less sub (tune with the user)
+- [x] Reset button: stops the sound, removes all lines, returns the cursor to its start
+- [x] Axis labels on the canvas: Dark to Bright across, Deep bass to High voices upwards
+- [ ] Decide what comes back from `full/`, and the design changes the user has in mind
+
 ## Milestones
 1. Breakthrough: size the moods, draw, hear it. "This is the instrument."
 2. MVP: make a dark drone and a melodic house tune, and keep the result.

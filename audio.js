@@ -1,0 +1,85 @@
+// The drone: detuned oscillators on D -> low-pass filter -> long echo -> output.
+// Reads synth.state. Further right = brighter, higher = more upper voices and less sub.
+class Drone {
+  // [frequency in Hz, waveform, level, layer]
+  static VOICES = [
+    [36.71, 'sine', 0.30, 'low'],         // D1, felt more than heard
+    [73.42, 'sawtooth', 0.15, 'body'],    // D2, a pair that beats slowly
+    [73.42, 'sawtooth', 0.15, 'body'],
+    [110.00, 'triangle', 0.14, 'body'],   // A2, the fifth
+    [146.83, 'sawtooth', 0.06, 'body'],   // D3
+    [155.56, 'triangle', 0.035, 'body'],  // Eb3, a quiet clash that adds dread
+    [293.66, 'triangle', 0.09, 'high'],   // D4
+    [440.00, 'sine', 0.05, 'high']        // A4
+  ];
+  constructor(ctx) {
+    this.ctx = ctx;
+    const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
+    const lfo = (hz, depth, param) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = hz;
+      o.connect(gain(depth, param));
+      o.start();
+    };
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.connect(ctx.destination);
+    this.master = gain(0, limiter);
+
+    const echo = ctx.createConvolver();
+    echo.buffer = this.room(7);
+    echo.connect(gain(0.7, this.master));
+
+    const lowpass = to => {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.Q.value = 0.8;
+      f.connect(to);
+      return f;
+    };
+    const second = lowpass(gain(0.6, this.master));
+    second.connect(echo);
+    this.filters = [lowpass(second), second];
+    this.filters.forEach(f => lfo(0.05, 500, f.detune)); // the tone slowly opens and closes
+
+    this.layers = {
+      low: gain(1, this.master), // skips filter and echo so the bass stays clean
+      body: gain(1, this.filters[0]),
+      high: gain(0, this.filters[0])
+    };
+    Drone.VOICES.forEach(([hz, type, level, layer], i) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.value = hz;
+      if (layer !== 'low') {
+        o.detune.value = i % 2 ? 5 : -5;
+        lfo(0.03 + i * 0.013, 4, o.detune); // each voice drifts at its own speed
+      }
+      o.connect(gain(level, this.layers[layer]));
+      o.start();
+    });
+  }
+  // A synthetic dark hall: fading noise that loses its highs.
+  room(seconds) {
+    const n = Math.round(this.ctx.sampleRate * seconds);
+    const buffer = this.ctx.createBuffer(2, n, this.ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const data = buffer.getChannelData(c);
+      let low = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / n;
+        low += (Math.random() * 2 - 1 - low) * (0.35 - 0.3 * t);
+        data[i] = low * Math.pow(1 - t, 3);
+      }
+    }
+    return buffer;
+  }
+  update({ x, y, sounding }) {
+    const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);
+    const height = 1 - y / 100;
+    const cutoff = 110 * Math.pow(2, x / 100 * 4.5); // 110 Hz to about 2.5 kHz
+    this.filters.forEach(f => glide(f.frequency, cutoff, 0.25));
+    glide(this.layers.low.gain, 1 - 0.7 * height, 0.4);
+    glide(this.layers.high.gain, height * height * 1.5, 0.4);
+    glide(this.master.gain, sounding ? 0.7 : 0, sounding ? 1.2 : 0.15);
+  }
+}

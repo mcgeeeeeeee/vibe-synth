@@ -4,41 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vibe-synth</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=IBM+Plex+Mono&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
-  <main>
-    <header>
-      <h1>VIBE-SYNTH</h1>
-      <div><button id="newmap">New map</button> <button id="clear">Clear drawing</button></div>
-    </header>
-    <div class="row" id="moods"></div>
-    <div id="pad">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs><clipPath id="eastClip"><path id="clip"></path></clipPath></defs>
-        <path id="base" d="M0 0H100V100H0Z"></path>
-        <path id="south"></path>
-        <path id="westLine" class="border"></path>
-        <path id="east"></path>
-        <g clip-path="url(#eastClip)"><path id="southEast"></path><path id="eastLine" class="border"></path></g>
-        <path id="coast" class="border"></path>
-      </svg>
-      <div id="labels"></div>
-      <svg aria-hidden="true"><svg id="origin" overflow="visible"><g id="pulse"><g id="rings"></g><circle id="core" fill="#f2f4f5"></circle></g></svg></svg>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="lines"></g></svg>
-    </div>
-    <div class="hint">Draw on the canvas. Higher = melody, lower = drone, further right = brighter.</div>
-    <div class="row" id="sounds"></div>
-  </main>
-  <aside>
-    <div>vibe-synth://signal-log</div>
-    <div id="status"></div>
-    <div id="log"></div>
-  </aside>
+<div id="pad">
+  <div class="axis across"><span>Dark</span><i></i><span>Bright</span></div>
+  <div class="axis up"><span>High voices</span><i></i><span>Deep bass</span></div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="lines"></g></svg>
+  <svg aria-hidden="true"><svg id="cursor" overflow="visible"><g id="rings"><circle r="16"></circle><circle r="30"></circle><circle r="46"></circle></g><circle id="core" r="5"></circle></svg></svg>
 </div>
+<button id="reset">Reset</button>
 <script src="synth.js"></script>
+<script src="audio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
