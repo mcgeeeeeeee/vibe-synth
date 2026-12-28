@@ -14,8 +14,8 @@ class Terminal {
       return e;
     };
     // A part of the terminal that folds away. The page remembers which parts are folded.
-    let folded = [];
-    try { folded = JSON.parse(localStorage.getItem('folded')) || []; } catch {}
+    let folded = ['stereo figure']; // on the first visit
+    try { folded = JSON.parse(localStorage.getItem('folded')) ?? folded; } catch {}
     const section = name => {
       const part = add(root, 'section', '', name === 'log' ? 'grows' : ''), head = add(part, 'button'), body = add(part, 'div', '', 'body');
       head.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg>';

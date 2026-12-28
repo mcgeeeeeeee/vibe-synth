@@ -71,3 +71,4 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
   #terminal .body{padding:5px 0 6px}
   #terminal section>button{height:24px}
 }
+#hint{fill:#b9bfc4;font:13px system-ui,sans-serif;letter-spacing:1px}

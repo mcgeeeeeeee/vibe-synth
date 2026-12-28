@@ -17,6 +17,7 @@ function render() {
   $('cursor').setAttribute('x', x + '%');
   $('cursor').setAttribute('y', y + '%');
   pad.classList.toggle('sounding', sounding);
+  if (line) $('hint')?.remove(); // only until the first stroke
 }
 // The line's colour is its speed: cold blue = slow, pale = medium, hot orange = fast.
 // Speed is measured in canvas diagonals per second, on a scale where each step is a multiple.

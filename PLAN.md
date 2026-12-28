@@ -22,6 +22,8 @@ The main page is only the canvas, the cursor and one drone. Regions and the four
 - [x] Dark area stays dark: high voices silent in the lower quarter; Ominous gets low A flat and E flat that creep in and out
 - [x] Terminal beside the canvas: three graphs (frequency, oscilloscope, stereo figure), sections that fold, live readings and a running log, real values only. A sound trail (notes over time) was tried and removed
 - [x] Low resolution: slimmer terminal and tighter controls in small windows, checked at 1024x600 and 800x600
+- [x] First visit: "Press and draw" beside the circle until the first stroke; the stereo figure starts folded
+- [x] Public on GitHub, playable at https://mcgeeeeeeee.github.io/vibe-synth/
 - [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass. Also open: drop the house part and keep only a pulse
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 

@@ -3,7 +3,7 @@
 A drone synth you play by drawing one line. Describes the version of 2026-12-28; keep it in step with the app.
 
 ## Play it
-Open `index.html` in a browser. Press anywhere and draw. The sound follows your hand. When you let go, it travels along the line by itself, at the speed you drew.
+Open `index.html` in a browser. Press anywhere and draw; a line of text beside the circle says so until your first stroke. The sound follows your hand. When you let go, it travels along the line by itself, at the speed you drew.
 
 - **Across:** left is dark and muffled, right is bright and open.
 - **Up:** the bottom is a deep, uneven rumble, the top is high voices. High voices stay silent in the lower quarter and then come in gradually. The sound also swells on the way up: the top is the fullest and strongest place, with some bass left under it.
@@ -22,7 +22,7 @@ Open `index.html` in a browser. Press anywhere and draw. The sound follows your 
 | Reset | | Stops the sound and removes the line |
 | Space / Escape | | Sound on or off / remove the line |
 
-The terminal at the side shows what is really happening: mood, chord, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it. When height is short, the log shrinks first, then the terminal scrolls.
+The terminal at the side shows what is really happening: mood, chord, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it; the stereo figure starts folded. When height is short, the log shrinks first, then the terminal scrolls.
 
 With Pulse on, the line's speed is nudged by a few percent so that it fits a whole number of beats. The tempo stays exact.
 
