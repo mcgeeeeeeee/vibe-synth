@@ -83,9 +83,11 @@ pad.addEventListener('pointermove', e => {
 });
 pad.addEventListener('pointerup', e => { if (e.isPrimary) { wakeAudio(); synth.up(); } }); // touch unlocks sound here
 pad.addEventListener('pointercancel', e => { if (e.isPrimary) synth.up(); });
-function addSlider(name, value, change, { min = 0, max = 100, show = () => '' } = {}) {
+// With `end`, the slider runs from one named thing to another.
+function addSlider(name, value, change, { min = 0, max = 100, show = () => '', end = '' } = {}) {
   const label = document.createElement('label');
-  label.innerHTML = `<span></span><input type="range" min="${min}" max="${max}">`;
+  label.innerHTML = `<div><span></span><span>${end}</span></div><input type="range" min="${min}" max="${max}">`;
+  if (end) label.className = 'wide';
   const text = label.querySelector('span'), input = label.querySelector('input');
   const write = () => { text.textContent = name + ' ' + show(Number(input.value)); };
   input.value = value;
@@ -93,7 +95,7 @@ function addSlider(name, value, change, { min = 0, max = 100, show = () => '' } 
   write();
   $('sliders').appendChild(label);
 }
-Synth.MOODS.forEach((name, i) => addSlider(name, synth.state.moods[i], v => synth.setMood(i, v)));
+addSlider('Ominous', synth.state.mood, v => synth.setMood(v), { end: 'Longing' });
 addSlider('Pulse', synth.state.pulse, v => synth.setPulse(v));
 addSlider('BPM', synth.state.bpm, v => synth.setBpm(v), { min: 60, max: 160, show: v => v });
 // The middle is the speed you drew; every 10 steps doubles or halves it.

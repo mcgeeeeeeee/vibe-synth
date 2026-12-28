@@ -30,4 +30,5 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 #sliders input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#f2f4f5}
 #sliders input::-moz-range-track{height:1px;background:#4a5057}
 #sliders input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#f2f4f5}
-#sliders label:nth-child(4){margin-left:28px}
+#sliders .wide{flex-basis:300px;margin-right:28px}
+#sliders label div{display:flex;justify-content:space-between}

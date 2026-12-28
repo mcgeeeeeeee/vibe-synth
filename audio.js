@@ -1,6 +1,6 @@
 // The drone: detuned oscillators around D -> low-pass filters -> long echo -> output.
 // Reads synth.state. Further right = brighter; higher = low notes give way to high ones.
-// The moods are different sets of notes on the same root, so they can be blended.
+// The two moods are different sets of notes on the same root; one slider fades between them.
 class Drone {
   // Per mood: detune and drift in cents, then voices as [frequency in Hz, waveform, level, layer].
   static MOODS = {
@@ -16,19 +16,6 @@ class Drone {
       [440.00, 'triangle', 0.10, 'high'],    // A4
       [587.33, 'triangle', 0.07, 'high'],    // D5
       [622.25, 'sine', 0.018, 'high']        // Eb5, the clash far above
-    ] },
-    // A pure, almost still major chord, like a distant organ.
-    Sacred: { detune: 1, drift: 1.5, voices: [
-      [73.42, 'triangle', 0.32, 'low'],      // D2
-      [110.13, 'triangle', 0.18, 'low'],     // A2
-      [146.83, 'triangle', 0.16, 'low'],     // D3
-      [183.54, 'triangle', 0.14, 'low'],     // F#3
-      [220.26, 'triangle', 0.07, 'middle'],  // A3
-      [293.66, 'triangle', 0.14, 'high'],    // D4
-      [367.08, 'triangle', 0.12, 'high'],    // F#4
-      [440.51, 'triangle', 0.10, 'high'],    // A4
-      [587.33, 'sine', 0.07, 'high'],        // D5
-      [660.76, 'sine', 0.05, 'high']         // E5
     ] },
     // A soft minor chord that never settles, with more waver.
     Longing: { detune: 7, drift: 8, voices: [
@@ -176,7 +163,7 @@ class Drone {
     s.connect(f).connect(g).connect(this.master);
     s.start(t);
   }
-  update({ x, y, sounding, moods }) {
+  update({ x, y, sounding, mood }) {
     const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);
     const height = 1 - y / 100;
     const cutoff = 110 * Math.pow(2, x / 100 * 4.5); // 110 Hz to about 2.5 kHz
@@ -188,9 +175,9 @@ class Drone {
     glide(this.layers.low.gain, low, 0.08);
     glide(this.layers.middle.gain, 0.3 + 0.7 * low, 0.08);
     glide(this.layers.high.gain, high, 0.08);
-    // A slider sets how much of its mood you hear. Past 100 in total they share, so blends do not get louder.
-    const total = Math.max(100, moods.reduce((a, b) => a + b, 0));
-    this.moods.forEach((parts, i) => parts.forEach(p => glide(p.gain, Math.sqrt(moods[i] / total), 0.3)));
+    // 0 = Ominous, 100 = Longing, fading so that the loudness stays even.
+    const turn = mood / 100 * Math.PI / 2, shares = [Math.cos(turn), Math.sin(turn)];
+    this.moods.forEach((parts, i) => parts.forEach(p => glide(p.gain, shares[i], 0.3)));
     glide(this.master.gain, sounding ? 0.7 : 0, sounding ? 0.25 : 0.15);
   }
 }

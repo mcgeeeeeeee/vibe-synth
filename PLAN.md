@@ -14,6 +14,7 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] Mood sliders at the top blend Ominous, Sacred and Longing (note sets on the same root). Moods as map areas is a later option
 - [x] Pulse slider: kick, light hiss, and the drone dips with the beat; the circle beats too. The user does not want the name "Night club"
 - [x] BPM slider (60-160, exact) and Line speed slider (x0.25-x4). The line is nudged a few percent to stay on the beat, not the tempo
+- [x] Only two moods, on one slider from Ominous to Longing. Sacred and the fourth mood are dropped (Sacred is in git, commit 1f640f6)
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

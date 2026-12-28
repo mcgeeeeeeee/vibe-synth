@@ -5,8 +5,7 @@
 class Synth {
   static LONGEST_REST = 1; // seconds; a longer stop of the hand is shortened to this
   static CLOSE = 4; // how near the start the hand must be for the line to join up
-  static MOODS = ['Ominous', 'Sacred', 'Longing']; // same order as Drone.MOODS
-  state = { x: 50, y: 60, drag: false, sounding: false, line: null, moods: [100, 0, 0],
+  state = { x: 50, y: 60, drag: false, sounding: false, line: null, mood: 0,
     pulse: 0, bpm: 116, speed: 1 };
   onChange = () => {};
   setState(u) { Object.assign(this.state, u); this.onChange(); }
@@ -61,7 +60,7 @@ class Synth {
   setBpm(bpm) { this.setState({ bpm }); }
   setSpeed(speed) { this.setState({ speed }); }
   setPulse(pulse) { this.setState({ pulse }); }
-  setMood(i, value) { this.setState({ moods: this.state.moods.map((m, k) => k === i ? value : m) }); }
+  setMood(mood) { this.setState({ mood }); }
   toggleSound() { this.setState({ sounding: !this.state.sounding }); }
   reset() { this.setState({ x: 50, y: 60, drag: false, sounding: false, line: null }); }
 
