@@ -9,6 +9,7 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] One line at a time; the sound travels back and forth along it and the circle shows where it is
 - [x] The sound follows the hand while drawing, then travels back and forth at the speed the line was drawn
 - [x] A line that ends near its start joins into a smooth loop and plays round and round
+- [x] Clearer height: low notes fade out and high notes fade in, also on the dark side (user barely heard a difference before)
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones
