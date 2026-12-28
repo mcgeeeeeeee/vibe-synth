@@ -2,6 +2,8 @@
 
 A drone synth you play by drawing one line. No music knowledge needed.
 
+**[Play it in your browser](https://mcgeeeeeeee.github.io/vibe-synth/)**
+
 ![A drawn line on a black canvas, blue where it was drawn slowly and orange where it was drawn fast, with live graphs at the side](docs/screenshot.png)
 
 Press anywhere and draw: the sound follows your hand. Let go, and it keeps travelling along your line, at the speed you drew it.
@@ -16,7 +18,7 @@ Use headphones or large speakers. Much of the sound is too deep for a laptop.
 
 ## Try it
 
-Download or clone this repository and open `index.html` in a browser. There is nothing to install or build.
+[Open it in your browser](https://mcgeeeeeeee.github.io/vibe-synth/). To run it on your own computer, download this repository and open `index.html`. There is nothing to install or build.
 
 It is developed and tested in Chrome on Windows. Other browsers and touch screens have not been tested yet.
 
