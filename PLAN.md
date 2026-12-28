@@ -6,6 +6,9 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] First drone: right = brighter, higher = more upper voices and less sub (tune with the user)
 - [x] Reset button: stops the sound, removes all lines, returns the cursor to its start
 - [x] Axis labels on the canvas: Dark to Bright across, Deep bass to High voices upwards
+- [x] One line at a time; the sound travels back and forth along it and the circle shows where it is
+- [x] The sound follows the hand while drawing, then travels back and forth at the speed the line was drawn
+- [x] A line that ends near its start joins into a smooth loop and plays round and round
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

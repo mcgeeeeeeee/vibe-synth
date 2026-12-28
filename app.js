@@ -12,11 +12,8 @@ synth.onChange = () => {
   requestAnimationFrame(() => { queued = false; render(); });
 };
 function render() {
-  const { x, y, sounding, strokes } = synth.state;
-  const lines = $('lines');
-  while (lines.children.length > strokes.length) lines.lastChild.remove();
-  while (lines.children.length < strokes.length) lines.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
-  strokes.forEach((s, i) => { if (lines.children[i].getAttribute('d') !== s.d) lines.children[i].setAttribute('d', s.d); });
+  const { x, y, sounding, line } = synth.state;
+  $('line').setAttribute('d', line ? line.d : '');
   $('cursor').setAttribute('x', x + '%');
   $('cursor').setAttribute('y', y + '%');
   pad.classList.toggle('sounding', sounding);
@@ -29,7 +26,7 @@ function wakeAudio() {
 function at(e) {
   const b = pad.getBoundingClientRect();
   const pct = n => Math.max(0, Math.min(100, n * 100));
-  return [pct((e.clientX - b.left) / b.width), pct((e.clientY - b.top) / b.height)];
+  return [pct((e.clientX - b.left) / b.width), pct((e.clientY - b.top) / b.height), e.timeStamp / 1000];
 }
 // Stop the browser from selecting or dragging things while the user draws.
 pad.addEventListener('mousedown', e => e.preventDefault());
@@ -37,7 +34,7 @@ pad.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !e.isPrimary) return;
   pad.setPointerCapture(e.pointerId);
   wakeAudio();
-  synth.down(...at(e));
+  synth.down(at(e));
 });
 pad.addEventListener('pointermove', e => {
   if (!e.isPrimary) return;
@@ -54,4 +51,11 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); wakeAudio(); synth.toggleSound(); }
   if (e.code === 'Escape') synth.clear();
 });
+// Keep the sound travelling. A timer, not animation frames, so it also moves in a background tab.
+let before = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  synth.advance((now - before) / 1000);
+  before = now;
+}, 25);
 render();

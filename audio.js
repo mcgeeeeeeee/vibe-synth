@@ -77,9 +77,9 @@ class Drone {
     const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);
     const height = 1 - y / 100;
     const cutoff = 110 * Math.pow(2, x / 100 * 4.5); // 110 Hz to about 2.5 kHz
-    this.filters.forEach(f => glide(f.frequency, cutoff, 0.25));
-    glide(this.layers.low.gain, 1 - 0.7 * height, 0.4);
-    glide(this.layers.high.gain, height * height * 1.5, 0.4);
-    glide(this.master.gain, sounding ? 0.7 : 0, sounding ? 1.2 : 0.15);
+    this.filters.forEach(f => glide(f.frequency, cutoff, 0.08));
+    glide(this.layers.low.gain, 1 - 0.7 * height, 0.08);
+    glide(this.layers.high.gain, height * height * 1.5, 0.08);
+    glide(this.master.gain, sounding ? 0.7 : 0, sounding ? 0.25 : 0.15);
   }
 }
