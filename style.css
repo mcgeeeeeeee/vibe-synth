@@ -23,3 +23,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 .up{left:20px;top:20px;bottom:48px;flex-direction:column}
 .up span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .up i{width:1px}
+#moods{position:fixed;top:20px;left:64px;right:130px;display:flex;gap:28px;pointer-events:none}
+#moods label{flex:0 1 150px;min-width:0;pointer-events:auto;color:#b9bfc4;font:12px system-ui,sans-serif;letter-spacing:1px}
+#moods input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+#moods input::-webkit-slider-runnable-track{height:1px;background:#4a5057}
+#moods input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#f2f4f5}
+#moods input::-moz-range-track{height:1px;background:#4a5057}
+#moods input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#f2f4f5}

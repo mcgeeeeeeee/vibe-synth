@@ -1,20 +1,48 @@
-// The drone: detuned oscillators on D -> low-pass filters -> long echo -> output.
+// The drone: detuned oscillators around D -> low-pass filters -> long echo -> output.
 // Reads synth.state. Further right = brighter; higher = low notes give way to high ones.
+// The moods are different sets of notes on the same root, so they can be blended.
 class Drone {
-  // [frequency in Hz, waveform, level, layer]
-  static VOICES = [
-    [36.71, 'sine', 0.30, 'sub'],         // D1, felt more than heard
-    [73.42, 'sawtooth', 0.19, 'low'],     // D2, a pair that beats slowly
-    [73.42, 'sawtooth', 0.19, 'low'],
-    [110.00, 'triangle', 0.14, 'low'],    // A2, the fifth
-    [146.83, 'sawtooth', 0.06, 'middle'], // D3
-    [155.56, 'triangle', 0.035, 'middle'],// Eb3, a quiet clash that adds dread
-    [293.66, 'sawtooth', 0.07, 'high'],   // D4, a pair like the one below
-    [293.66, 'sawtooth', 0.07, 'high'],
-    [440.00, 'triangle', 0.10, 'high'],   // A4
-    [587.33, 'triangle', 0.07, 'high'],   // D5
-    [622.25, 'sine', 0.018, 'high']       // Eb5, the same clash far above
-  ];
+  // Per mood: detune and drift in cents, then voices as [frequency in Hz, waveform, level, layer].
+  static MOODS = {
+    // Root and fifth, with a clash a half step above.
+    Ominous: { detune: 5, drift: 4, voices: [
+      [73.42, 'sawtooth', 0.19, 'low'],      // D2, a pair that beats slowly
+      [73.42, 'sawtooth', 0.19, 'low'],
+      [110.00, 'triangle', 0.14, 'low'],     // A2
+      [146.83, 'sawtooth', 0.06, 'middle'],  // D3
+      [155.56, 'triangle', 0.035, 'middle'], // Eb3, the clash
+      [293.66, 'sawtooth', 0.07, 'high'],    // D4, another pair
+      [293.66, 'sawtooth', 0.07, 'high'],
+      [440.00, 'triangle', 0.10, 'high'],    // A4
+      [587.33, 'triangle', 0.07, 'high'],    // D5
+      [622.25, 'sine', 0.018, 'high']        // Eb5, the clash far above
+    ] },
+    // A pure, almost still major chord, like a distant organ.
+    Sacred: { detune: 1, drift: 1.5, voices: [
+      [73.42, 'triangle', 0.32, 'low'],      // D2
+      [110.13, 'triangle', 0.18, 'low'],     // A2
+      [146.83, 'triangle', 0.16, 'low'],     // D3
+      [183.54, 'triangle', 0.14, 'low'],     // F#3
+      [220.26, 'triangle', 0.07, 'middle'],  // A3
+      [293.66, 'triangle', 0.14, 'high'],    // D4
+      [367.08, 'triangle', 0.12, 'high'],    // F#4
+      [440.51, 'triangle', 0.10, 'high'],    // A4
+      [587.33, 'sine', 0.07, 'high'],        // D5
+      [660.76, 'sine', 0.05, 'high']         // E5
+    ] },
+    // A soft minor chord that never settles, with more waver.
+    Longing: { detune: 7, drift: 8, voices: [
+      [73.42, 'triangle', 0.32, 'low'],      // D2
+      [110.00, 'triangle', 0.15, 'low'],     // A2
+      [130.81, 'triangle', 0.13, 'low'],     // C3
+      [174.61, 'sawtooth', 0.09, 'low'],     // F3
+      [261.63, 'triangle', 0.06, 'middle'],  // C4
+      [349.23, 'sawtooth', 0.08, 'high'],    // F4
+      [440.00, 'triangle', 0.11, 'high'],    // A4
+      [523.25, 'triangle', 0.10, 'high'],    // C5
+      [659.26, 'sine', 0.07, 'high']         // E5
+    ] }
+  };
   constructor(ctx) {
     this.ctx = ctx;
     const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -57,16 +85,27 @@ class Drone {
       middle: gain(1, this.filters[0]),
       high: gain(0, this.highFilters[0])
     };
-    Drone.VOICES.forEach(([hz, type, level, layer], i) => {
+    const voice = (hz, type, level, to, detune) => {
       const o = ctx.createOscillator();
       o.type = type;
       o.frequency.value = hz;
-      if (layer !== 'sub') {
-        o.detune.value = i % 2 ? 5 : -5;
-        lfo(0.03 + i * 0.013, 4, o.detune); // each voice drifts at its own speed
-      }
-      o.connect(gain(level, this.layers[layer]));
+      o.detune.value = detune;
+      o.connect(gain(level, to));
       o.start();
+      return o;
+    };
+    voice(36.71, 'sine', 0.30, this.layers.sub, 0); // D1, felt more than heard, in every mood
+    this.moods = Object.values(Drone.MOODS).map(({ detune, drift, voices }) => {
+      const parts = {
+        low: gain(0, this.layers.low),
+        middle: gain(0, this.layers.middle),
+        high: gain(0, this.layers.high)
+      };
+      voices.forEach(([hz, type, level, layer], i) => {
+        const o = voice(hz, type, level, parts[layer], i % 2 ? -detune : detune);
+        lfo(0.043 + i * 0.013, drift, o.detune); // each voice drifts at its own speed
+      });
+      return Object.values(parts);
     });
   }
   // A synthetic dark hall: fading noise that loses its highs.
@@ -84,7 +123,7 @@ class Drone {
     }
     return buffer;
   }
-  update({ x, y, sounding }) {
+  update({ x, y, sounding, moods }) {
     const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);
     const height = 1 - y / 100;
     const cutoff = 110 * Math.pow(2, x / 100 * 4.5); // 110 Hz to about 2.5 kHz
@@ -96,6 +135,9 @@ class Drone {
     glide(this.layers.low.gain, low, 0.08);
     glide(this.layers.middle.gain, 0.3 + 0.7 * low, 0.08);
     glide(this.layers.high.gain, high, 0.08);
+    // A slider sets how much of its mood you hear. Past 100 in total they share, so blends do not get louder.
+    const total = Math.max(100, moods.reduce((a, b) => a + b, 0));
+    this.moods.forEach((parts, i) => parts.forEach(p => glide(p.gain, Math.sqrt(moods[i] / total), 0.3)));
     glide(this.master.gain, sounding ? 0.7 : 0, sounding ? 0.25 : 0.15);
   }
 }

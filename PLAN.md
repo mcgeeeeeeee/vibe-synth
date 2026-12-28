@@ -11,6 +11,7 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] A line that ends near its start joins into a smooth loop and plays round and round
 - [x] Clearer height: low notes fade out and high notes fade in, also on the dark side (user barely heard a difference before)
 - [x] Line colour shows speed: blue = slow, pale = medium, orange = fast (tick marks were tried and rejected: hard to see). The one use of strong colour in the near-monochrome look
+- [x] Mood sliders at the top blend Ominous, Sacred and Longing (note sets on the same root). Night club waits for the beat; moods as map areas is a later option
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

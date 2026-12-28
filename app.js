@@ -83,6 +83,15 @@ pad.addEventListener('pointermove', e => {
 });
 pad.addEventListener('pointerup', e => { if (e.isPrimary) { wakeAudio(); synth.up(); } }); // touch unlocks sound here
 pad.addEventListener('pointercancel', e => { if (e.isPrimary) synth.up(); });
+Synth.MOODS.forEach((name, i) => {
+  const label = document.createElement('label');
+  label.innerHTML = '<span></span><input type="range" min="0" max="100">';
+  label.querySelector('span').textContent = name;
+  const input = label.querySelector('input');
+  input.value = synth.state.moods[i];
+  input.addEventListener('input', () => synth.setMood(i, Number(input.value)));
+  $('moods').appendChild(label);
+});
 // Drop focus afterwards, so Space keeps controlling the sound and not the button.
 $('reset').addEventListener('click', () => { synth.reset(); $('reset').blur(); });
 addEventListener('keydown', e => {
