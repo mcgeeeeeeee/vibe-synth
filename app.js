@@ -13,11 +13,50 @@ synth.onChange = () => {
 };
 function render() {
   const { x, y, sounding, line } = synth.state;
-  $('line').setAttribute('d', line ? line.d : '');
+  renderLine(line);
   $('cursor').setAttribute('x', x + '%');
   $('cursor').setAttribute('y', y + '%');
   pad.classList.toggle('sounding', sounding);
 }
+// The line's colour is its speed: cold blue = slow, pale = medium, hot orange = fast.
+// Speed is measured in canvas diagonals per second, on a scale where each step is a multiple.
+const SLOW = 0.06, FAST = 1.2, SHADES = 32;
+const STOPS = [[92, 142, 255], [214, 210, 222], [255, 98, 48]];
+for (let i = 0; i < SHADES; i++) {
+  const t = i / (SHADES - 1) * 2, k = Math.min(1, Math.floor(t));
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('stroke', `rgb(${STOPS[k].map((c, n) => Math.round(c + (STOPS[k + 1][n] - c) * (t - k)))})`);
+  $('line').appendChild(path);
+}
+// One path per shade, holding every piece of the line drawn at that speed.
+// Only redrawn when the line or the window changes.
+let drawnLine = null, drawnSize = '';
+function renderLine(line) {
+  const w = pad.clientWidth, h = pad.clientHeight, size = w + 'x' + h;
+  if (line === drawnLine && size === drawnSize) return;
+  drawnLine = line;
+  drawnSize = size;
+  const d = new Array(SHADES).fill('');
+  if (line) {
+    const p = line.trail.map(([x, y, t]) => [x * w / 100, y * h / 100, t]);
+    const along = [0];
+    for (let i = 1; i < p.length; i++) along.push(along[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+    let lo = 0, hi = 0, previous = -1;
+    for (let i = 1; i < p.length; i++) {
+      // Average over a short moment, so mouse jitter does not make the colour flicker.
+      while (p[i][2] - p[lo][2] > 0.08 && lo < i - 1) lo++;
+      while (hi < p.length - 1 && (hi < i || p[hi][2] - p[i][2] < 0.08)) hi++;
+      const speed = (along[hi] - along[lo]) / Math.max(0.001, p[hi][2] - p[lo][2]) / Math.hypot(w, h);
+      const amount = Math.log(Math.max(speed, SLOW) / SLOW) / Math.log(FAST / SLOW);
+      const shade = Math.round(Math.min(1, amount) * (SHADES - 1));
+      d[shade] += (shade === previous ? '' : 'M' + f(p[i - 1])) + 'L' + f(p[i]);
+      previous = shade;
+    }
+  }
+  d.forEach((text, i) => $('line').children[i].setAttribute('d', text));
+}
+addEventListener('resize', () => synth.onChange());
 // Browsers only allow sound after a click, tap or key press.
 function wakeAudio() {
   if (!drone) drone = new Drone(new AudioContext());

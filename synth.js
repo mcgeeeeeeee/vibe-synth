@@ -33,10 +33,6 @@ class Synth {
   up() {
     if (!this.state.drag) return;
     const { line } = this.state;
-    line.trail = this.trail(line.curve);
-    const first = line.trail[0][2];
-    line.trail = line.trail.map(([x, y, t]) => [x, y, t - first]);
-    line.duration = line.trail[line.trail.length - 1][2];
     if (line.closed) {
       // Carry on round the loop from the point nearest the hand.
       const { x, y } = this.state, off = p => Math.hypot(p[0] - x, p[1] - y);
@@ -82,9 +78,8 @@ class Synth {
     const curve = [[start, start]];
     for (let i = 1; i < q.length - 1; i++) curve.push([q[i], mid(q[i], q[i + 1])]);
     if (!ring) curve.push([mid(curve[curve.length - 1][1], q[q.length - 1]), q[q.length - 1]]);
-    const f = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
-    const d = 'M' + f(start) + curve.slice(1).map(([c, p]) => 'Q' + f(c) + ' ' + f(p)).join('');
-    return { pts, curve, d, closed: !!ring };
+    const trail = this.trail(curve).map(([x, y, t]) => [x, y, t - start[2]]);
+    return { pts, trail, duration: trail[trail.length - 1][2], closed: !!ring };
   }
   // Join the end to the start. A short piece on both sides of the join is replaced by one
   // smooth bend, so there is no corner. Returns the points, or null if the line is too short.
@@ -122,8 +117,8 @@ class Synth {
     const out = [curve[0][1]];
     for (let i = 1; i < curve.length; i++) {
       const a = curve[i - 1][1], [c, b] = curve[i];
-      for (let j = 1; j <= 4; j++) {
-        const t = j / 4, u = 1 - t;
+      for (let j = 1; j <= 8; j++) {
+        const t = j / 8, u = 1 - t;
         out.push(a.map((n, k) => u * u * n + 2 * u * t * c[k] + t * t * b[k]));
       }
     }

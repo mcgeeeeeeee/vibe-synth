@@ -10,6 +10,7 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] The sound follows the hand while drawing, then travels back and forth at the speed the line was drawn
 - [x] A line that ends near its start joins into a smooth loop and plays round and round
 - [x] Clearer height: low notes fade out and high notes fade in, also on the dark side (user barely heard a difference before)
+- [x] Line colour shows speed: blue = slow, pale = medium, orange = fast (tick marks were tried and rejected: hard to see). The one use of strong colour in the near-monochrome look
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

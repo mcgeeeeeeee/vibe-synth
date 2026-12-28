@@ -1,7 +1,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#0b0c0e}
 #pad{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
 #pad>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#line{fill:none;stroke:#f2f4f5;stroke-opacity:.8;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#line path{fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 #rings circle{fill:none;stroke:#d8dde0;stroke-width:.75}
 #rings circle:nth-child(1){stroke-opacity:.5}
 #rings circle:nth-child(2){stroke-opacity:.3}
