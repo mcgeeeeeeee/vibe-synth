@@ -1,0 +1,4 @@
+{ "about": "House again, line kept high to clear the sub; beat drops out at 24 s, so the chord can be judged alone",
+  "seconds": 40, "mood": 100, "pulse": 60, "bpm": 122, "speed": 1,
+  "line": [[50, 80, 0], [90, 95, 2], [75, 85, 4], [35, 75, 6], [50, 81, 7.9]],
+  "changes": [[24, "pulse", 0]] }

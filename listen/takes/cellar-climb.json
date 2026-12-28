@@ -1,0 +1,3 @@
+{ "about": "Dark drone with the widest journey: bottom left to top right and back",
+  "seconds": 60, "mood": 0, "pulse": 0, "speed": 1,
+  "line": [[5, 5, 0], [35, 40, 9], [70, 75, 19], [95, 95, 28]] }

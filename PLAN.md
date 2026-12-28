@@ -15,6 +15,12 @@ The main page is only the canvas, the cursor and one drone. Moods, regions, slid
 - [x] Pulse slider: kick, light hiss, and the drone dips with the beat; the circle beats too. The user does not want the name "Night club"
 - [x] BPM slider (60-160, exact) and Line speed slider (x0.25-x4). The line is nudged a few percent to stay on the beat, not the tempo
 - [x] Only two moods, on one slider from Ominous to Longing. Sacred and the fourth mood are dropped (Sacred is in git, commit 1f640f6)
+- [x] Musician agent: plays the synth from a written performance, reads a report and a picture of the sound, and gives direct feedback. Learns the synth from MANUAL.md
+- [x] Consumer agent: plays at home for fun, without technical knowledge
+- [x] Climb with impact: the sound swells towards the top and keeps some bass; the output limiter no longer flattens it
+- [x] Deeper, rumblier bottom: two D1 voices that throb against each other and a slow roll of dark noise, only in the lower part
+- [x] Dark area stays dark: high voices silent in the lower quarter; Ominous gets low A flat and E flat that creep in and out
+- [ ] Under consideration by the user (2026-12-28), not decided: drop the house part for now and keep only a pulse to hold on to; chords that evolve during a piece
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

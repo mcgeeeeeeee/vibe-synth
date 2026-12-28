@@ -1,0 +1,3 @@
+{ "about": "Dark drone bed for an intro: slow loop, low and muffled, one rise in the middle",
+  "seconds": 60, "mood": 0, "pulse": 0, "speed": 1,
+  "line": [[8, 8, 0], [20, 20, 7], [45, 45, 14], [25, 30, 21], [8, 9, 28]] }

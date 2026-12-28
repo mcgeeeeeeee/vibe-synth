@@ -3,9 +3,12 @@
 // The two moods are different sets of notes on the same root; one slider fades between them.
 class Drone {
   // Per mood: detune and drift in cents, then voices as [frequency in Hz, waveform, level, layer].
+  // Notes in the dark layer live only in the lower part and creep in and out.
   static MOODS = {
     // Root and fifth, with a clash a half step above.
     Ominous: { detune: 5, drift: 4, voices: [
+      [51.91, 'triangle', 0.20, 'dark'],     // Ab1, the menacing interval above the lowest D
+      [77.78, 'sawtooth', 0.13, 'dark'],     // Eb2, grinds against D2
       [73.42, 'sawtooth', 0.19, 'low'],      // D2, a pair that beats slowly
       [73.42, 'sawtooth', 0.19, 'low'],
       [110.00, 'triangle', 0.14, 'low'],     // A2
@@ -42,13 +45,20 @@ class Drone {
       o.start();
     };
     const limiter = ctx.createDynamicsCompressor();
+    // Only catches peaks. The default settings squeeze so hard that a climb cannot grow.
+    limiter.threshold.value = -9;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.2;
     limiter.connect(ctx.destination);
     this.master = gain(0, limiter);
     this.duck = gain(1, this.master); // dips on every kick, so the drone breathes with the beat
+    this.body = gain(1, this.duck); // the whole drone; swells as the line climbs
 
     const echo = ctx.createConvolver();
     echo.buffer = this.room(7);
-    echo.connect(gain(0.7, this.duck));
+    echo.connect(gain(0.7, this.body));
 
     const lowpass = to => {
       const f = ctx.createBiquadFilter();
@@ -58,7 +68,7 @@ class Drone {
       return f;
     };
     // Two filters in a row, for a steeper cut.
-    const dry = gain(0.6, this.duck);
+    const dry = gain(0.6, this.body);
     const steep = () => {
       const second = lowpass(dry);
       second.connect(echo);
@@ -70,7 +80,8 @@ class Drone {
     this.highFilters = steep(); // opens further, so high notes are still heard on the dark side
 
     this.layers = {
-      sub: gain(1, this.duck), // skips filter and echo so the bass stays clean
+      sub: gain(1, this.body), // skips filter and echo so the bass stays clean
+      dark: gain(0, this.filters[0]),
       low: gain(1, this.filters[0]),
       middle: gain(1, this.filters[0]),
       high: gain(0, this.highFilters[0])
@@ -85,18 +96,62 @@ class Drone {
       return o;
     };
     voice(36.71, 'sine', 0.30, this.layers.sub, 0); // D1, felt more than heard, in every mood
+    this.rumble(voice, lfo, gain);
     this.moods = Object.values(Drone.MOODS).map(({ detune, drift, voices }) => {
       const parts = {
+        dark: gain(0, this.layers.dark),
         low: gain(0, this.layers.low),
         middle: gain(0, this.layers.middle),
         high: gain(0, this.layers.high)
       };
       voices.forEach(([hz, type, level, layer], i) => {
-        const o = voice(hz, type, level, parts[layer], i % 2 ? -detune : detune);
+        let to = parts[layer];
+        if (layer === 'dark') {
+          to = gain(0.6, to);
+          lfo(0.047 + i * 0.026, 0.55, to.gain); // each at its own pace, so the mix keeps changing
+        }
+        const o = voice(hz, type, level, to, i % 2 ? -detune : detune);
         lfo(0.043 + i * 0.013, drift, o.detune); // each voice drifts at its own speed
       });
       return Object.values(parts);
     });
+  }
+  // The deepest layer, only near the bottom: two rough D1 voices that beat against each other,
+  // and an uneven roll of dark noise, like something heavy far away.
+  rumble(voice, lfo, gain) {
+    const { ctx } = this;
+    this.layers.deep = gain(0, this.body);
+    const filter = (type, hz, to) => {
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = hz;
+      f.connect(to);
+      return f;
+    };
+    const floor = filter('highpass', 24, this.layers.deep); // below this nothing is heard, it only eats loudness
+    const rough = filter('lowpass', 130, floor);
+    voice(36.71, 'sawtooth', 0.34, rough, -22); // together they throb about once a second
+    voice(36.71, 'sawtooth', 0.34, rough, 22);
+    const roll = gain(1.5, filter('lowpass', 75, floor));
+    lfo(0.13, 0.5, roll.gain); // two slow swells that never line up
+    lfo(0.31, 0.4, roll.gain);
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.darkNoise(11);
+    noise.loop = true;
+    noise.connect(roll);
+    noise.start();
+  }
+  // Noise with little but lows. The end is blended into the start, so it loops without a click.
+  darkNoise(seconds) {
+    const n = Math.round(this.ctx.sampleRate * seconds), blend = this.ctx.sampleRate;
+    const raw = new Float32Array(n + blend);
+    for (let i = 1; i < raw.length; i++) raw[i] = raw[i - 1] * 0.99 + (Math.random() * 2 - 1) * 0.1;
+    const buffer = this.ctx.createBuffer(1, n, this.ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const t = Math.min(1, i / blend) * Math.PI / 2;
+      data[i] = i < blend ? raw[i] * Math.sin(t) + raw[n + i] * Math.cos(t) : raw[i];
+    }
+    return buffer;
   }
   // A synthetic dark hall: fading noise that loses its highs.
   room(seconds) {
@@ -168,13 +223,20 @@ class Drone {
     const height = 1 - y / 100;
     const cutoff = 110 * Math.pow(2, x / 100 * 4.5); // 110 Hz to about 2.5 kHz
     this.filters.forEach(f => glide(f.frequency, cutoff, 0.08));
-    this.highFilters.forEach(f => glide(f.frequency, Math.min(5000, cutoff * 4), 0.08));
-    // Fade between low and high notes so that the loudness stays even.
-    const low = Math.cos(height * Math.PI / 2), high = Math.sin(height * Math.PI / 2);
-    glide(this.layers.sub.gain, low, 0.08);
-    glide(this.layers.low.gain, low, 0.08);
-    glide(this.layers.middle.gain, 0.3 + 0.7 * low, 0.08);
-    glide(this.layers.high.gain, high, 0.08);
+    this.highFilters.forEach(f => glide(f.frequency, Math.min(7000, cutoff * (4 + 3 * height)), 0.08));
+    // Climbing hands over from low to high notes, but keeps some bass under them, and swells:
+    // the top is the fullest and strongest place, not the thinnest.
+    const ramp = (from, to) => { const t = Math.max(0, Math.min(1, (height - from) / (to - from))); return t * t * (3 - 2 * t); };
+    const low = Math.cos(height * Math.PI / 2);
+    const high = Math.sin(ramp(0.22, 1) * Math.PI / 2); // silent in the lower part: down there it stays dark
+    const depth = (1 - height) ** 2; // at the bottom the rumble takes over from the notes above it
+    glide(this.layers.deep.gain, 0.55 * depth, 0.15);
+    glide(this.layers.dark.gain, 1 - ramp(0.3, 0.7), 0.15);
+    glide(this.layers.sub.gain, 0.3 + 0.7 * low, 0.08);
+    glide(this.layers.low.gain, (0.12 + 0.88 * low) * (1 - 0.4 * depth), 0.08);
+    glide(this.layers.middle.gain, (0.35 + 0.65 * low) * (0.25 + 0.75 * ramp(0.05, 0.4)), 0.08);
+    glide(this.layers.high.gain, 1.7 * high, 0.08);
+    glide(this.body.gain, 0.45 + 0.6 * height * height, 0.08);
     // 0 = Ominous, 100 = Longing, fading so that the loudness stays even.
     const turn = mood / 100 * Math.PI / 2, shares = [Math.cos(turn), Math.sin(turn)];
     this.moods.forEach((parts, i) => parts.forEach(p => glide(p.gain, shares[i], 0.3)));
