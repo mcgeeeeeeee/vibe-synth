@@ -25,7 +25,8 @@ The main page is only the canvas, the cursor and one drone. Regions and the four
 - [x] First visit: "Press and draw" beside the circle until the first stroke; the stereo figure starts folded
 - [x] Public on GitHub, playable at https://mcgeeeeeeee.github.io/vibe-synth/
 - [x] House music dropped (2026-12-30, wish of the user; new pulse accepted the same day). Pulse is now one soft, low throb: no kick drum, no hiss, a gentler dip of the drone. BPM goes down to 30 and starts at 60. This replaces the kick and hiss described above
-- [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass.
+- [ ] Moving bass, first step of the evolving chords (taken off hold by the user on 2026-12-30): one bass note moves every 30 seconds, a path per mood, the notes above stay. Built, waiting for the user's ears
+- [ ] Next, if the user likes the moving bass: the chords above it evolve too
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones

@@ -1,7 +1,7 @@
 // The terminal at the side: live readings on top, a running log below. Shows only real values
 // from the synth and the drone; it never changes them.
 class Terminal {
-  static ROWS = ['status', 'mood', 'chord', 'position', 'speed', 'line', 'round', 'tempo', 'tone', 'rumble', 'level', 'engine'];
+  static ROWS = ['status', 'mood', 'chord', 'bass', 'position', 'speed', 'line', 'round', 'tempo', 'tone', 'rumble', 'level', 'engine'];
   static LOG_LINES = 200;
   static NOTES = 8; // the strongest ones
   seen = {}; // what the log has already reported
@@ -96,6 +96,7 @@ class Terminal {
 
     const live = drone && drone.readings();
     put('tempo', !pulse ? 'no pulse' : `${bpm} BPM   ` + (live && live.beat ? [1, 2, 3, 4].map(n => n === live.beat ? '●' : '·').join(' ') : ''));
+    put('bass', live && sounding ? `${live.bass.padEnd(2)}   moves in ${Math.ceil(live.bassLeft)} s` : '–');
     put('tone', live ? `opens to ${live.cutoff.toFixed(0)} Hz` : '–');
     put('rumble', live ? Terminal.bar(sounding ? live.rumble : 0) : '–');
     put('level', live ? `${Terminal.bar((live.level + 48) / 48)}  ${Terminal.db(live.level)}` : '–');
@@ -112,6 +113,7 @@ class Terminal {
     this.watch('status', status, () => this.say(status));
     this.watch('shape', moving ? line.trail : null, () => { if (moving) this.say(line.closed ? `line joined into a loop, ${length}` : `line runs back and forth, ${length}`); });
     this.watch('round', moving ? line.rounds || 0 : 0, () => { if (moving && line.rounds) this.say(`round ${line.rounds} done`); });
+    this.watch('bass', live && sounding ? live.bass : undefined, () => this.say(`bass moves to ${live.bass}`));
     this.settle('mood', mood, () => `mood ${mix}`);
     this.settle('pulse', pulse, () => pulse ? `pulse ${pulse}` : 'pulse off');
     this.settle('bpm', bpm, () => `${bpm} BPM`);

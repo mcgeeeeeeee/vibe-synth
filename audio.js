@@ -33,6 +33,13 @@ class Drone {
       [659.26, 'sine', 0.07, 'high']         // E5
     ] }
   };
+  // Where the bass goes, in half steps from D. The notes above it stay, so each move changes their meaning.
+  static BASS = {
+    Ominous: [0, -2, 1, -4], // D, C, Eb, Bb: narrow, uneasy steps
+    Longing: [0, -4, 3, -2]  // D, Bb, F, C: wider, warmer ones
+  };
+  static BASS_HOLD = 30; // seconds on each bass note
+  bass = { step: 0, shift: 0, due: null }; // shift: half steps from D right now
   next = null; // time of the next beat
   throbs = []; // recent and coming throbs, for the picture
   beats = 0; // how many beats have been planned since the sound began
@@ -71,6 +78,9 @@ class Drone {
       return a;
     });
     this.master = gain(0, limiter);
+    this.bassTune = ctx.createConstantSource(); // cents from D, for every bass voice at once
+    this.bassTune.offset.value = 0;
+    this.bassTune.start();
     this.duck = gain(1, this.master); // dips on every throb, so the drone breathes with the beat
     this.body = gain(1, this.duck); // the whole drone; swells as the line climbs
 
@@ -113,8 +123,9 @@ class Drone {
       o.start();
       return o;
     };
-    voice(36.71, 'sine', 0.30, this.layers.sub, 0); // D1, felt more than heard, in every mood
-    this.voices.push({ hz: 36.71, level: 0.30, gains: [this.layers.sub] });
+    const sub = voice(36.71, 'sine', 0.30, this.layers.sub, 0); // D1, felt more than heard, in every mood
+    this.bassTune.connect(sub.detune);
+    this.voices.push({ hz: 36.71, bass: true, level: 0.30, gains: [this.layers.sub] });
     this.rumble(voice, lfo, gain);
     this.moods = Object.values(Drone.MOODS).map(({ detune, drift, voices }) => {
       const parts = {
@@ -131,7 +142,9 @@ class Drone {
           lfo(creep, 0.55, to.gain); // each at its own pace, so the mix keeps changing
         }
         const o = voice(hz, type, level, to, i % 2 ? -detune : detune);
-        this.voices.push({ hz, level, creep, gains: [this.layers[layer], parts[layer]], filters: layer === 'high' ? this.highFilters : this.filters });
+        const bass = hz === 73.42; // D2 moves with the bass
+        if (bass) this.bassTune.connect(o.detune);
+        this.voices.push({ hz, bass, level, creep, gains: [this.layers[layer], parts[layer]], filters: layer === 'high' ? this.highFilters : this.filters });
         lfo(0.043 + i * 0.013, drift, o.detune); // each voice drifts at its own speed
       });
       return Object.values(parts);
@@ -151,8 +164,8 @@ class Drone {
     };
     const floor = filter('highpass', 24, this.layers.deep); // below this nothing is heard, it only eats loudness
     const rough = filter('lowpass', 130, floor);
-    voice(36.71, 'sawtooth', 0.34, rough, -22); // together they throb about once a second
-    voice(36.71, 'sawtooth', 0.34, rough, 22);
+    // Together they throb about once a second.
+    for (const detune of [-22, 22]) this.bassTune.connect(voice(36.71, 'sawtooth', 0.34, rough, detune).detune);
     const roll = gain(1.5, filter('lowpass', 75, floor));
     lfo(0.13, 0.5, roll.gain); // two slow swells that never line up
     lfo(0.31, 0.4, roll.gain);
@@ -190,14 +203,20 @@ class Drone {
     return buffer;
   }
   // Plan the beats of the next moment. Call often; the audio clock keeps them exactly even.
-  schedule({ sounding, pulse, bpm }, until = this.ctx.currentTime + 0.15) {
+  schedule({ sounding, pulse, bpm, mood }, until = this.ctx.currentTime + 0.15) {
     const beat = this.beat = 60 / bpm;
     const now = this.ctx.currentTime;
-    if (!sounding) { this.next = null; this.throbs = []; this.beats = 0; return; }
+    if (!sounding) { this.moveBass(now, 0); this.bass.due = null; this.next = null; this.throbs = []; this.beats = 0; return; }
     if (this.next == null) this.next = now + 0.05;
     while (this.next < now) this.next += beat; // the page was asleep: skip what was missed
     for (; this.next < until; this.next += beat) {
       this.beats++;
+      this.bass.due ??= this.next + Drone.BASS_HOLD;
+      if (this.next >= this.bass.due) { // on a beat, so it falls in step with the pulse
+        const path = mood < 50 ? Drone.BASS.Ominous : Drone.BASS.Longing;
+        this.moveBass(this.next, (this.bass.step + 1) % path.length, path);
+        this.bass.due = this.next + Drone.BASS_HOLD;
+      }
       if (!pulse) continue;
       const amount = pulse / 100;
       this.throb(this.next, amount);
@@ -206,6 +225,14 @@ class Drone {
       this.throbs.push(this.next);
     }
   }
+  // Slide the bass to a place on its path. It takes about two seconds.
+  moveBass(t, step, path = Drone.BASS.Ominous) {
+    if (step === this.bass.step) return;
+    this.bass.step = step;
+    this.bass.shift = path[step];
+    this.bassTune.offset.cancelScheduledValues(t); // stopping also calls off a move that is about to begin
+    this.bassTune.offset.setTargetAtTime(100 * path[step], t, 0.6);
+  }
   // What is really going on right now, for the terminal.
   readings() {
     const { ctx } = this, now = ctx.currentTime, db = v => 20 * Math.log10(v + 1e-9);
@@ -213,8 +240,9 @@ class Drone {
     this.meter.getFloatTimeDomainData(wave);
     const level = db(Math.sqrt(wave.reduce((s, v) => s + v * v, 0) / wave.length));
     // The strength of each note: its own level, through its layer, mood and filters.
-    const sum = {};
-    for (const { hz, level, creep, gains, filters = [] } of this.voices) {
+    const sum = {}, tune = 2 ** (this.bassTune.offset.value / 1200);
+    for (const { hz: root, bass, level, creep, gains, filters = [] } of this.voices) {
+      const hz = bass ? root * tune : root;
       let v = level * gains.reduce((p, g) => p * g.gain.value, 1);
       if (creep) v *= 0.6 + 0.55 * Math.sin(2 * Math.PI * creep * (now - this.born));
       const size = new Float32Array(1);
@@ -224,7 +252,7 @@ class Drone {
     }
     const notes = Object.values(sum).map(({ name, hz, power }) => ({ name, hz, level: db(Math.sqrt(power)) }));
     const last = this.next == null ? 0 : this.beats - Math.ceil((this.next - now) / this.beat);
-    return { level, notes, cutoff: this.filters[0].frequency.value, rumble: this.layers.deep.gain.value / 0.55,
+    return { level, notes, bass: Drone.noteName(36.71 * 2 ** (this.bass.shift / 12)).slice(0, -1), bassLeft: this.bass.due == null ? 0 : Math.max(0, this.bass.due - now), cutoff: this.filters[0].frequency.value, rumble: this.layers.deep.gain.value / 0.55,
       beat: last >= 0 && this.next != null ? last % 4 + 1 : 0, rate: ctx.sampleRate, delay: (ctx.baseLatency || 0) + (ctx.outputLatency || 0) };
   }
   static noteName(hz) {
@@ -237,11 +265,12 @@ class Drone {
     while (this.throbs.length > 1 && this.throbs[1] <= now) this.throbs.shift();
     return this.throbs.length && this.throbs[0] <= now ? Math.exp((this.throbs[0] - now) / 0.2) : 0;
   }
-  // One soft, low push on the root, like a slow heart. No click, no hiss.
+  // One soft, low push on the bass note, like a slow heart. No click, no hiss.
   throb(t, amount) {
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.frequency.setValueAtTime(73.42, t); // sinks from D2 to D1
-    o.frequency.exponentialRampToValueAtTime(36.71, t + 0.18);
+    const low = 36.71 * 2 ** (this.bass.shift / 12);
+    o.frequency.setValueAtTime(2 * low, t); // sinks by an octave
+    o.frequency.exponentialRampToValueAtTime(low, t + 0.18);
     g.gain.setValueAtTime(0, t);
     g.gain.setTargetAtTime(0.85 * amount, t, 0.02); // swells in instead of striking
     g.gain.setTargetAtTime(0, t + 0.09, 0.13);

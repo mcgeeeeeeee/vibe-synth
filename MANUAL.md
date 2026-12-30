@@ -11,6 +11,7 @@ Open `index.html` in a browser. Press anywhere and draw; a line of text beside t
 - **Line that ends near its start:** joins into a loop and goes round and round.
 - **A single click:** the sound stays in that place.
 - **Speed:** slow drawing gives slow change. The line shows it: blue is slow, pale is medium, orange is fast. A stop of the hand counts for one second at most.
+- **The bass moves by itself:** every 30 seconds it slides to another note, while the notes above it stay. Near Ominous it goes D, C, E flat, B flat; near Longing D, B flat, F, C; then round again. With Pulse on, it moves on a beat and the throb follows it. Stopping the sound brings it back to D.
 - **A new line** replaces the old one. There is only ever one.
 
 | Control | Range | What it does |
@@ -22,12 +23,12 @@ Open `index.html` in a browser. Press anywhere and draw; a line of text beside t
 | Reset | | Stops the sound and removes the line |
 | Space / Escape | | Sound on or off / remove the line |
 
-The terminal at the side shows what is really happening: mood, chord, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it; the stereo figure starts folded. When height is short, the log shrinks first, then the terminal scrolls.
+The terminal at the side shows what is really happening: mood, chord, the bass note and when it moves next, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it; the stereo figure starts folded. When height is short, the log shrinks first, then the terminal scrolls.
 
 With Pulse on, the line's speed is nudged by a few percent so that it fits a whole number of beats. The tempo stays exact.
 
 ## What it cannot do yet
-- The root is always D. No key choice, no keyboard, no MIDI.
+- The notes above the bass are always built on D. No key choice, no keyboard, no MIDI.
 - One line, one drone. No separate melody or bass line.
 - No saving, no export and no recording in the app.
 - It runs in a browser. It is not a plugin and does not follow FL Studio or Ableton.
@@ -56,7 +57,7 @@ Then run `bash listen/play.sh NAME`. It takes a few seconds, prints a report and
 ### Reading the result
 - "Level" is the raw strength in dB. "As heard" counts each pitch the way the ear does, so use that one to judge whether something gets louder. The orange line in the picture shows it too.
 - The strongest notes include overtones. An F#4 or a high A can be part of a lower D and need not be a voice of its own.
-- With a strong Pulse, the sinking throb shows up as notes between D2 and D1. Ignore those names.
+- With a strong Pulse, the sinking throb shows up as notes in the octave above the bass. Ignore those names.
 - Notes below about C3 are blurred: two close low notes cannot be told apart.
 - The first second is quieter because the sound fades in and the echo fills up.
 - The echo is made from new random noise each time, so two recordings of the same piece differ slightly.
