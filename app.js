@@ -112,8 +112,55 @@ addEventListener('keydown', e => {
 const terminal = new Terminal($('terminal'), synth);
 setInterval(() => terminal.update(drone), 100);
 terminal.update(drone);
-requestAnimationFrame(function frame() { terminal.draw(drone); requestAnimationFrame(frame); });
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// The ring shows the bass note. Deeper = wider, like a longer string. Each note has its own shape:
+// D, the home note, is a circle; the more a note rubs against D, the more points it has.
+// By half steps from D: [points, depth].
+const SHAPES = { 0: [0, 0], 3: [3, 0.12], '-4': [4, 0.10], '-2': [5, 0.09], 1: [7, 0.08] }; // D, F, Bb, C, Eb
+const RING = 30, WAVE_SPEED = 60, WAVE_LIFE = 3.5; // pixels, pixels per second, seconds
+const LEAD = 6; // seconds before a move when the ring begins to turn into the next shape
+const depths = {}; // points -> depth, on its way from the last shape to the next
+let drawnAt = 0;
+function outline(radius, parts) {
+  let d = '';
+  for (let i = 0; i < 160; i++) {
+    const a = i / 160 * 2 * Math.PI;
+    let r = radius;
+    for (const [points, depth] of parts) r += radius * depth * Math.cos(points * a);
+    d += (i ? 'L' : 'M') + (r * Math.sin(a)).toFixed(1) + ' ' + (-r * Math.cos(a)).toFixed(1); // the first point is at the top
+  }
+  return d + 'Z';
+}
+function renderBass() {
+  if (!drone) return;
+  const { bass } = drone, now = drone.ctx.currentTime - (drone.ctx.outputLatency || 0);
+  // The shape runs ahead of the sound: it is complete when the bass moves.
+  const u = bass.due == null ? 0 : Math.max(0, Math.min(1, 1 - (bass.due - now) / LEAD)), turned = u * u * (3 - 2 * u);
+  const goal = {};
+  for (const [shift, share] of [[bass.shift, 1 - turned], [drone.nextBass(synth.state.mood).shift, turned]]) {
+    const [points, depth] = SHAPES[shift];
+    goal[points] = (goal[points] || 0) + depth * share;
+    depths[points] ??= 0;
+  }
+  const near = 1 - Math.exp(Math.min(0, drawnAt - now) / 0.4); // softens jumps, such as a new mood or a stop
+  drawnAt = now;
+  for (const n in depths) depths[n] += ((goal[n] || 0) - depths[n]) * near;
+  const parts = Object.entries(depths).filter(([, v]) => v > 0.001);
+  // Every pulse is a stone dropped in water: a wave in the shape of its note runs outwards.
+  const waves = calm.matches ? [] : drone.throbs.filter(b => b.t <= now && now - b.t < WAVE_LIFE)
+    .map(({ t, amount, shift }) => ({ r: 5 + WAVE_SPEED * (now - t), left: 1 - (now - t) / WAVE_LIFE, amount, shift }));
+  const rest = RING * 2 ** (-drone.bassAt(now) / 12);
+  const lift = waves.reduce((s, w) => s + 4 * w.amount * Math.exp(-(((w.r - rest) / 9) ** 2)), 0); // as a wave passes
+  $('ring').setAttribute('d', outline(rest + lift, parts));
+  const box = $('waves');
+  while (box.children.length < waves.length) box.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  while (box.children.length > waves.length) box.lastChild.remove();
+  waves.forEach((w, i) => {
+    box.children[i].setAttribute('d', outline(w.r, [SHAPES[w.shift] || SHAPES[0]]));
+    box.children[i].style.strokeOpacity = 0.6 * w.amount * w.left ** 1.5;
+  });
+}
+requestAnimationFrame(function frame() { terminal.draw(drone); renderBass(); requestAnimationFrame(frame); });
 // Keep the sound travelling and the beat going. A timer, not animation frames, so it also works in a background tab.
 let before = performance.now();
 setInterval(() => {
@@ -122,7 +169,7 @@ setInterval(() => {
   before = now;
   if (!drone) return;
   drone.schedule(synth.state);
-  const swell = calm.matches ? 0 : drone.hit() * synth.state.pulse / 100;
-  $('beat').setAttribute('transform', `scale(${(1 + 0.7 * swell).toFixed(3)})`);
+  const swell = calm.matches ? 0 : drone.hit();
+  $('core').setAttribute('transform', `scale(${(1 + 0.7 * swell).toFixed(3)})`);
 }, 25);
 render();

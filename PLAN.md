@@ -25,6 +25,8 @@ The main page is only the canvas, the cursor and one drone. Regions and the four
 - [x] First visit: "Press and draw" beside the circle until the first stroke; the stereo figure starts folded
 - [x] Public on GitHub, playable at https://mcgeeeeeeee.github.io/vibe-synth/
 - [x] House music dropped (2026-12-30, wish of the user; new pulse accepted the same day). Pulse is now one soft, low throb: no kick drum, no hiss, a gentler dip of the drone. BPM goes down to 30 and starts at 60. This replaces the kick and hiss described above
+- [x] Version in the terminal: date and name of the latest change, first of the readings
+- [x] One ring shows the bass (wish of the user, 2026-12-30: the app always shows what is happening): deeper = wider, and each note has its own shape, with more points the more it rubs against D. Every pulse ripples outwards like a stone in water. An arc counting to the next move, and ripples on the move, were tried and rejected; so were three rings, which got in the way of the ripples. The ring turns into the next shape during the six seconds before a move. The idle breathing of the ring is much smaller, so it is not mistaken for the bass.
 - [ ] Moving bass, first step of the evolving chords (taken off hold by the user on 2026-12-30): one bass note moves every 30 seconds, a path per mood, the notes above stay. Built, waiting for the user's ears
 - [ ] Next, if the user likes the moving bass: the chords above it evolve too
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind

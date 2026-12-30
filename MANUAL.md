@@ -11,7 +11,7 @@ Open `index.html` in a browser. Press anywhere and draw; a line of text beside t
 - **Line that ends near its start:** joins into a loop and goes round and round.
 - **A single click:** the sound stays in that place.
 - **Speed:** slow drawing gives slow change. The line shows it: blue is slow, pale is medium, orange is fast. A stop of the hand counts for one second at most.
-- **The bass moves by itself:** every 30 seconds it slides to another note, while the notes above it stay. Near Ominous it goes D, C, E flat, B flat; near Longing D, B flat, F, C; then round again. With Pulse on, it moves on a beat and the throb follows it. Stopping the sound brings it back to D.
+- **The bass moves by itself:** every 30 seconds it slides to another note, while the notes above it stay. Near Ominous it goes D, C, E flat, B flat; near Longing D, B flat, F, C; then round again. With Pulse on, it moves on a beat and the throb follows it. Stopping the sound brings it back to D. The ring around the circle shows it: the deeper the bass, the wider the ring. Each note also has its own shape: D is a circle, F has three points, B flat four, C five and E flat seven. The more a note rubs against D, the more points. About six seconds before a move, the ring slowly begins to turn into the next shape. With Pulse on, every throb sends a wave in that shape outwards, like a stone dropped in water.
 - **A new line** replaces the old one. There is only ever one.
 
 | Control | Range | What it does |
@@ -23,7 +23,7 @@ Open `index.html` in a browser. Press anywhere and draw; a line of text beside t
 | Reset | | Stops the sound and removes the line |
 | Space / Escape | | Sound on or off / remove the line |
 
-The terminal at the side shows what is really happening: mood, chord, the bass note and when it moves next, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it; the stereo figure starts folded. When height is short, the log shrinks first, then the terminal scrolls.
+The terminal at the side shows what is really happening. Its first reading is the version: the date and name of the latest change. Then: mood, chord, the bass note and when it moves next, position, speed, the round of the line, the beat, how far the tone opens, rumble, loudness and the strongest notes. Below it, a log gets a new line every second and whenever something changes. At its top are three graphs. Frequency: deep pitches left, high ones right, with the strongest notes named. Oscilloscope: the shape of the sound wave, 0.07 seconds long. Stereo figure: upright when left and right are alike, wide when they differ. Every part folds away with its chevron, and the page remembers it; the stereo figure starts folded. When height is short, the log shrinks first, then the terminal scrolls.
 
 With Pulse on, the line's speed is nudged by a few percent so that it fits a whole number of beats. The tempo stays exact.
 

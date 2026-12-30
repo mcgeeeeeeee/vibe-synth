@@ -1,7 +1,7 @@
 // The terminal at the side: live readings on top, a running log below. Shows only real values
 // from the synth and the drone; it never changes them.
 class Terminal {
-  static ROWS = ['status', 'mood', 'chord', 'bass', 'position', 'speed', 'line', 'round', 'tempo', 'tone', 'rumble', 'level', 'engine'];
+  static ROWS = ['version', 'status', 'mood', 'chord', 'bass', 'position', 'speed', 'line', 'round', 'tempo', 'tone', 'rumble', 'level', 'engine'];
   static LOG_LINES = 200;
   static NOTES = 8; // the strongest ones
   seen = {}; // what the log has already reported
@@ -38,6 +38,7 @@ class Terminal {
       add(row, 'span', name);
       return [name, add(row, 'b')];
     }));
+    this.rows.version.textContent = document.querySelector('meta[name=version]').content;
     this.notes = add(section('strongest notes'), 'pre', '', 'notes');
     this.log = section('log');
     this.lines = [];

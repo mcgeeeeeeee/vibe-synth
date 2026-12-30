@@ -39,7 +39,9 @@ class Drone {
     Longing: [0, -4, 3, -2]  // D, Bb, F, C: wider, warmer ones
   };
   static BASS_HOLD = 30; // seconds on each bass note
-  bass = { step: 0, shift: 0, due: null }; // shift: half steps from D right now
+  static BASS_SLIDE = 0.6; // seconds; how quickly it settles on the next note
+  // shift: half steps from D it is going to; from: where it came from; at: when it left
+  bass = { step: 0, shift: 0, from: 0, at: 0, due: null };
   next = null; // time of the next beat
   throbs = []; // recent and coming throbs, for the picture
   beats = 0; // how many beats have been planned since the sound began
@@ -206,15 +208,15 @@ class Drone {
   schedule({ sounding, pulse, bpm, mood }, until = this.ctx.currentTime + 0.15) {
     const beat = this.beat = 60 / bpm;
     const now = this.ctx.currentTime;
-    if (!sounding) { this.moveBass(now, 0); this.bass.due = null; this.next = null; this.throbs = []; this.beats = 0; return; }
+    if (!sounding) { this.moveBass(now, 0); this.bass.due = null; this.next = null; this.throbs = this.throbs.filter(b => b.t <= now); this.beats = 0; return; }
     if (this.next == null) this.next = now + 0.05;
     while (this.next < now) this.next += beat; // the page was asleep: skip what was missed
     for (; this.next < until; this.next += beat) {
       this.beats++;
       this.bass.due ??= this.next + Drone.BASS_HOLD;
       if (this.next >= this.bass.due) { // on a beat, so it falls in step with the pulse
-        const path = mood < 50 ? Drone.BASS.Ominous : Drone.BASS.Longing;
-        this.moveBass(this.next, (this.bass.step + 1) % path.length, path);
+        const { step, path } = this.nextBass(mood);
+        this.moveBass(this.next, step, path);
         this.bass.due = this.next + Drone.BASS_HOLD;
       }
       if (!pulse) continue;
@@ -222,16 +224,28 @@ class Drone {
       this.throb(this.next, amount);
       this.duck.gain.setTargetAtTime(1 - 0.4 * amount, this.next, 0.03);
       this.duck.gain.setTargetAtTime(1, this.next + 0.12, Math.min(0.3, beat * 0.25));
-      this.throbs.push(this.next);
+      this.throbs.push({ t: this.next, amount, shift: this.bass.shift });
     }
+  }
+  // The place on the path where the bass goes next, if the mood stays.
+  nextBass(mood) {
+    const path = mood < 50 ? Drone.BASS.Ominous : Drone.BASS.Longing, step = (this.bass.step + 1) % path.length;
+    return { step, path, shift: path[step] };
   }
   // Slide the bass to a place on its path. It takes about two seconds.
   moveBass(t, step, path = Drone.BASS.Ominous) {
     if (step === this.bass.step) return;
+    this.bass.from = this.bassAt(t);
+    this.bass.at = t;
     this.bass.step = step;
     this.bass.shift = path[step];
     this.bassTune.offset.cancelScheduledValues(t); // stopping also calls off a move that is about to begin
-    this.bassTune.offset.setTargetAtTime(100 * path[step], t, 0.6);
+    this.bassTune.offset.setTargetAtTime(100 * path[step], t, Drone.BASS_SLIDE);
+  }
+  // Where the bass is at a moment, in half steps from D, on its way included.
+  bassAt(t) {
+    const { from, shift, at } = this.bass;
+    return t < at ? from : shift + (from - shift) * Math.exp((at - t) / Drone.BASS_SLIDE);
   }
   // What is really going on right now, for the terminal.
   readings() {
@@ -262,8 +276,9 @@ class Drone {
   // How hard the beat is hitting right now, 0 to 1, for the picture.
   hit() {
     const now = this.ctx.currentTime - (this.ctx.outputLatency || 0);
-    while (this.throbs.length > 1 && this.throbs[1] <= now) this.throbs.shift();
-    return this.throbs.length && this.throbs[0] <= now ? Math.exp((this.throbs[0] - now) / 0.2) : 0;
+    while (this.throbs.length && this.throbs[0].t < now - 5) this.throbs.shift(); // long enough for its ripple to fade
+    const last = this.throbs.filter(b => b.t <= now).pop();
+    return last ? last.amount * Math.exp((last.t - now) / 0.2) : 0;
   }
   // One soft, low push on the bass note, like a slow heart. No click, no hiss.
   throb(t, amount) {
