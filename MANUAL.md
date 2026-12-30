@@ -1,6 +1,6 @@
 # vibe-synth manual
 
-A drone synth you play by drawing one line. Describes the version of 2026-12-28; keep it in step with the app.
+A drone synth you play by drawing one line. Describes the version of 2026-12-30; keep it in step with the app.
 
 ## Play it
 Open `index.html` in a browser. Press anywhere and draw; a line of text beside the circle says so until your first stroke. The sound follows your hand. When you let go, it travels along the line by itself, at the speed you drew.
@@ -16,8 +16,8 @@ Open `index.html` in a browser. Press anywhere and draw; a line of text beside t
 | Control | Range | What it does |
 |---|---|---|
 | Ominous - Longing | 0-100 | Ominous: D and A with a clashing E flat. In the lower half, a deep A flat and E flat creep in and out under it. Longing: a soft D minor chord with C and E, and more waver. In between, both sound together |
-| Pulse | 0-100 | A kick drum on every beat, and the drone dips with it. Above 35, a light hiss between the kicks. 0 is no beat |
-| BPM | 60-160 | Tempo of the beat |
+| Pulse | 0-100 | A soft, low throb on every beat, like a slow heart, and the drone gives way to it a little. 0 is no pulse |
+| BPM | 30-160 | Tempo of the pulse. Starts at 60, one throb a second |
 | Line speed | x0.25-x4 | Plays the line slower or faster than you drew it |
 | Reset | | Stops the sound and removes the line |
 | Space / Escape | | Sound on or off / remove the line |
@@ -31,14 +31,14 @@ With Pulse on, the line's speed is nudged by a few percent so that it fits a who
 - One line, one drone. No separate melody or bass line.
 - No saving, no export and no recording in the app.
 - It runs in a browser. It is not a plugin and does not follow FL Studio or Ableton.
-- The echo is fixed. The only drums are the kick and the hiss.
+- The echo is fixed. There are no drums, only the soft pulse.
 
 ## Play it without hands
 For testing, a written performance can be played through the real synth and recorded. Write `listen/takes/NAME.json`:
 
 ```json
-{ "about": "Rise out of the dark, then the beat arrives",
-  "seconds": 40, "mood": 10, "pulse": 0, "bpm": 116, "speed": 1,
+{ "about": "Rise out of the dark, then the pulse arrives",
+  "seconds": 40, "mood": 10, "pulse": 0, "bpm": 60, "speed": 1,
   "line": [[10, 5, 0], [30, 40, 4], [80, 75, 9], [40, 30, 12]],
   "changes": [[20, "pulse", 60], [30, "mood", 70]] }
 ```
@@ -56,7 +56,7 @@ Then run `bash listen/play.sh NAME`. It takes a few seconds, prints a report and
 ### Reading the result
 - "Level" is the raw strength in dB. "As heard" counts each pitch the way the ear does, so use that one to judge whether something gets louder. The orange line in the picture shows it too.
 - The strongest notes include overtones. An F#4 or a high A can be part of a lower D and need not be a voice of its own.
-- With a strong Pulse, the falling kick shows up as notes near D1 to F#1. Ignore those names.
+- With a strong Pulse, the sinking throb shows up as notes between D2 and D1. Ignore those names.
 - Notes below about C3 are blurred: two close low notes cannot be told apart.
 - The first second is quieter because the sound fades in and the echo fills up.
 - The echo is made from new random noise each time, so two recordings of the same piece differ slightly.

@@ -1,0 +1,4 @@
+{ "about": "The soft pulse over a held place: off, then 40, then 100, then slower",
+  "seconds": 32, "mood": 0, "pulse": 0, "bpm": 60, "speed": 1,
+  "line": [[40, 45, 0]],
+  "changes": [[8, "pulse", 40], [16, "pulse", 100], [24, "bpm", 40]] }

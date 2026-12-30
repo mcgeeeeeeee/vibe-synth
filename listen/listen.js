@@ -4,7 +4,7 @@ const RATE = 44100, STEP = 1024, FFT = 8192;
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = hz => { const m = Math.round(69 + 12 * Math.log2(hz / 440)); return NOTES[m % 12] + (Math.floor(m / 12) - 1); };
 const db = power => 10 * Math.log10(power + 1e-12);
-const SLIDERS = { mood: [0, 100], pulse: [0, 100], bpm: [60, 160], speed: [0.25, 4] };
+const SLIDERS = { mood: [0, 100], pulse: [0, 100], bpm: [30, 160], speed: [0.25, 4] };
 
 function check(p) {
   const bad = text => { throw new Error(text); };

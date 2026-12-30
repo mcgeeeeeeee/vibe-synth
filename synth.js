@@ -6,7 +6,7 @@ class Synth {
   static LONGEST_REST = 1; // seconds; a longer stop of the hand is shortened to this
   static CLOSE = 4; // how near the start the hand must be for the line to join up
   state = { x: 50, y: 60, drag: false, sounding: false, line: null, mood: 0,
-    pulse: 0, bpm: 116, speed: 1 };
+    pulse: 0, bpm: 60, speed: 1 };
   onChange = () => {};
   setState(u) { Object.assign(this.state, u); this.onChange(); }
 

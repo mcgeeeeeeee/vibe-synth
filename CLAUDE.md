@@ -1,6 +1,6 @@
 # vibe-synth
 
-A simple drone synthesizer for people with little music or synth knowledge: beautiful dark, ominous drones, and also more melodic house tunes. The user is designer and customer; you are the engineer. Read PLAN.md too.
+A simple drone synthesizer for people with little music or synth knowledge: beautiful dark, ominous drones, with a simple pulse if wanted. No house music. The user is designer and customer; you are the engineer. Read PLAN.md too.
 
 ## Rules of working
 - The app must run after every change. Make one change at a time and say how to try it.

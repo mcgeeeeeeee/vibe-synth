@@ -98,7 +98,7 @@ function addSlider(name, value, change, { min = 0, max = 100, show = () => '', e
 }
 addSlider('Ominous', synth.state.mood, v => synth.setMood(v), { end: 'Longing' });
 addSlider('Pulse', synth.state.pulse, v => synth.setPulse(v));
-addSlider('BPM', synth.state.bpm, v => synth.setBpm(v), { min: 60, max: 160, show: v => v });
+addSlider('BPM', synth.state.bpm, v => synth.setBpm(v), { min: 30, max: 160, show: v => v });
 // The middle is the speed you drew; every 10 steps doubles or halves it.
 const times = v => 2 ** (v / 10);
 addSlider('Line speed', 0, v => synth.setSpeed(times(v)), { min: -20, max: 20, show: v => '×' + times(v).toFixed(2) });

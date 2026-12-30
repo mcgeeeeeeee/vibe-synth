@@ -34,7 +34,7 @@ class Drone {
     ] }
   };
   next = null; // time of the next beat
-  kicks = []; // recent and coming kicks, for the picture
+  throbs = []; // recent and coming throbs, for the picture
   beats = 0; // how many beats have been planned since the sound began
   voices = []; // every note, with all that decides how loud it is
   constructor(ctx) {
@@ -71,7 +71,7 @@ class Drone {
       return a;
     });
     this.master = gain(0, limiter);
-    this.duck = gain(1, this.master); // dips on every kick, so the drone breathes with the beat
+    this.duck = gain(1, this.master); // dips on every throb, so the drone breathes with the beat
     this.body = gain(1, this.duck); // the whole drone; swells as the line climbs
 
     const echo = ctx.createConvolver();
@@ -193,18 +193,17 @@ class Drone {
   schedule({ sounding, pulse, bpm }, until = this.ctx.currentTime + 0.15) {
     const beat = this.beat = 60 / bpm;
     const now = this.ctx.currentTime;
-    if (!sounding) { this.next = null; this.kicks = []; this.beats = 0; return; }
+    if (!sounding) { this.next = null; this.throbs = []; this.beats = 0; return; }
     if (this.next == null) this.next = now + 0.05;
     while (this.next < now) this.next += beat; // the page was asleep: skip what was missed
     for (; this.next < until; this.next += beat) {
       this.beats++;
       if (!pulse) continue;
       const amount = pulse / 100;
-      this.kick(this.next, amount);
-      this.duck.gain.setTargetAtTime(1 - 0.65 * amount, this.next, 0.012);
-      this.duck.gain.setTargetAtTime(1, this.next + 0.07, beat * 0.25);
-      if (pulse > 35) this.hat(this.next + beat / 2, (pulse - 35) / 65);
-      this.kicks.push(this.next);
+      this.throb(this.next, amount);
+      this.duck.gain.setTargetAtTime(1 - 0.4 * amount, this.next, 0.03);
+      this.duck.gain.setTargetAtTime(1, this.next + 0.12, Math.min(0.3, beat * 0.25));
+      this.throbs.push(this.next);
     }
   }
   // What is really going on right now, for the terminal.
@@ -235,35 +234,20 @@ class Drone {
   // How hard the beat is hitting right now, 0 to 1, for the picture.
   hit() {
     const now = this.ctx.currentTime - (this.ctx.outputLatency || 0);
-    while (this.kicks.length > 1 && this.kicks[1] <= now) this.kicks.shift();
-    return this.kicks.length && this.kicks[0] <= now ? Math.exp((this.kicks[0] - now) / 0.13) : 0;
+    while (this.throbs.length > 1 && this.throbs[1] <= now) this.throbs.shift();
+    return this.throbs.length && this.throbs[0] <= now ? Math.exp((this.throbs[0] - now) / 0.2) : 0;
   }
-  kick(t, amount) {
+  // One soft, low push on the root, like a slow heart. No click, no hiss.
+  throb(t, amount) {
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+    o.frequency.setValueAtTime(73.42, t); // sinks from D2 to D1
+    o.frequency.exponentialRampToValueAtTime(36.71, t + 0.18);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.95 * amount, t + 0.003);
-    g.gain.setTargetAtTime(0, t + 0.04, 0.09);
+    g.gain.setTargetAtTime(0.85 * amount, t, 0.02); // swells in instead of striking
+    g.gain.setTargetAtTime(0, t + 0.09, 0.13);
     o.connect(g).connect(this.master);
     o.start(t);
-    o.stop(t + 0.7);
-  }
-  // A short, quiet hiss between the kicks.
-  hat(t, amount) {
-    if (!this.hiss) {
-      this.hiss = this.ctx.createBuffer(1, Math.round(this.ctx.sampleRate * 0.2), this.ctx.sampleRate);
-      const data = this.hiss.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    }
-    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-    s.buffer = this.hiss;
-    f.type = 'highpass';
-    f.frequency.value = 7000;
-    g.gain.setValueAtTime(0.12 * amount, t);
-    g.gain.setTargetAtTime(0, t, 0.03);
-    s.connect(f).connect(g).connect(this.master);
-    s.start(t);
+    o.stop(t + 1.1);
   }
   update({ x, y, sounding, mood }) {
     const glide = (param, value, seconds) => param.setTargetAtTime(value, this.ctx.currentTime, seconds);

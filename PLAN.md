@@ -24,12 +24,13 @@ The main page is only the canvas, the cursor and one drone. Regions and the four
 - [x] Low resolution: slimmer terminal and tighter controls in small windows, checked at 1024x600 and 800x600
 - [x] First visit: "Press and draw" beside the circle until the first stroke; the stereo figure starts folded
 - [x] Public on GitHub, playable at https://mcgeeeeeeee.github.io/vibe-synth/
-- [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass. Also open: drop the house part and keep only a pulse
+- [x] House music dropped (2026-12-30, wish of the user). Pulse is now one soft, low throb: no kick drum, no hiss, a gentler dip of the drone. BPM goes down to 30 and starts at 60. This replaces the kick and hiss described above
+- [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass.
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
 ## Milestones
 1. Breakthrough: size the moods, draw, hear it. "This is the instrument."
-2. MVP: make a dark drone and a melodic house tune, and keep the result.
+2. MVP: make a dark drone, with or without a pulse, and keep the result.
 3. MMP: someone new uses it without explanation and wants to come back.
 
 ## Backlog (reorder freely)
@@ -40,7 +41,7 @@ Breakthrough
 
 MVP
 - [ ] Lines loop, with Clear (proposed, not yet confirmed)
-- [ ] Pulse brings kick, bass and tempo
+- [x] Pulse: a simple, soft throb with its own tempo
 - [ ] Save a sound, record to WAV
 
 MMP

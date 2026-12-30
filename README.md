@@ -12,7 +12,7 @@ Press anywhere and draw: the sound follows your hand. Let go, and it keeps trave
 - **Bottom to top** goes from a deep rumble to high voices.
 - **Slow drawing** gives slow change. The line shows it: blue is slow, orange is fast.
 - **End near your starting point** and the line becomes a loop.
-- **Ominous to Longing** changes the mood, and **Pulse** adds a beat that your line falls in step with.
+- **Ominous to Longing** changes the mood, and **Pulse** adds a soft, low throb that your line falls in step with.
 
 Use headphones or large speakers. Much of the sound is too deep for a laptop.
 
