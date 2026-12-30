@@ -24,7 +24,7 @@ The main page is only the canvas, the cursor and one drone. Regions and the four
 - [x] Low resolution: slimmer terminal and tighter controls in small windows, checked at 1024x600 and 800x600
 - [x] First visit: "Press and draw" beside the circle until the first stroke; the stereo figure starts folded
 - [x] Public on GitHub, playable at https://mcgeeeeeeee.github.io/vibe-synth/
-- [x] House music dropped (2026-12-30, wish of the user). Pulse is now one soft, low throb: no kick drum, no hiss, a gentler dip of the drone. BPM goes down to 30 and starts at 60. This replaces the kick and hiss described above
+- [x] House music dropped (2026-12-30, wish of the user; new pulse accepted the same day). Pulse is now one soft, low throb: no kick drum, no hiss, a gentler dip of the drone. BPM goes down to 30 and starts at 60. This replaces the kick and hiss described above
 - [ ] On hold at the wish of the user (2026-12-28): chords that evolve during a piece, with a moving bass.
 - [ ] Decide what comes back from `full/`, and the design changes the user has in mind
 
