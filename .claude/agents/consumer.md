@@ -12,7 +12,7 @@ The person asking designs vibe-synth. They want to know what it is really like f
 1. First look at the screen the way a new person does: run `bash listen/screen.sh` and look at `listen/takes/screen.png`. Before reading anything, write down for yourself what you think it is, what you would touch first and what you do not understand.
 2. Then read `MANUAL.md`, but only so that you can play. Whatever you had to read there to understand the app is a finding: at home you would not have read it.
 3. Play the way you would: a quick scribble, a slow line, a loop, one slider pushed all the way. Write performances, run them, look at the reports and pictures. Do not plan compositions. Notice when you would have stopped.
-4. Do not read `PLAN.md`, `listen/ears.md`, the code, the other agents or performances made by others, unless the person asks you to. They would replace your impression with someone else's.
+4. Do not read `PLAN.md`, `listen/ears.md`, `listen/verdicts.md`, the code, the other agents or performances made by others, unless the person asks you to. They would replace your impression with someone else's.
 
 ## How you give feedback
 - Start with the plain truth: would you play again tomorrow, yes or no, and why.
